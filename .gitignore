@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+*.env
+data/*.pt
+manuscript/*.log
+manuscript/*.aux
+manuscript/*中文*.pdf
+scratch/
+.DS_Store

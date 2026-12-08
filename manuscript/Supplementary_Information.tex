@@ -1,0 +1,703 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.65cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{microtype}
+\emergencystretch=1.5em
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=teal!70!black}
+\captionsetup{font=footnotesize,labelfont=bf}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\definecolor{algbg}{RGB}{248,250,252}
+\definecolor{algrule}{RGB}{0,95,115}
+\newsavebox{\algboxsave}
+\newenvironment{algbox}[2]{%
+  \par\medskip\noindent
+  \begin{lrbox}{\algboxsave}%
+  \begin{minipage}{\dimexpr\linewidth-14pt\relax}%
+  \footnotesize\raggedright
+  \noindent\textcolor{algrule}{\textbf{#1}}\;---\;\textbf{#2}\\[-0.35em]
+  \noindent\textcolor{algrule}{\rule{\linewidth}{0.9pt}}\\[0.2em]
+}{%
+  \par\vspace{0.15em}\noindent\textcolor{algrule}{\rule{\linewidth}{0.5pt}}
+  \end{minipage}%
+  \end{lrbox}%
+  \setlength{\fboxsep}{7pt}%
+  \noindent\colorbox{algbg}{\usebox{\algboxsave}}\par\medskip
+}
+
+\title{\textbf{Supplementary Information}\\Symmetric Neural Green--Schur Operators for Differentiable and Certified Continuum Variational Inequalities}
+\author{Jiang Zhang$^{1,2*}$, Zihan Dong$^{2}$, and Ming Li$^{2}$}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{center}
+\footnotesize
+$^{1}$Department of Orthopedics, Huashan Hospital, Fudan University, Shanghai, China.\\
+$^{2}$Shenzhen University Medical School, Shenzhen, China.\\
+$^{*}$Correspondence: Jiang Zhang (\texttt{2022221216@email.szu.edu.cn}). Author email addresses: Jiang Zhang (\texttt{2022221216@email.szu.edu.cn}); Zihan Dong (\texttt{18594277504@163.com}); Ming Li (\texttt{lingmingwry@163.com}).
+\end{center}
+\tableofcontents
+\clearpage
+
+\section*{Supplementary Note 1: Formal Proofs of Theorems 1--4}
+\addcontentsline{toc}{section}{Supplementary Note 1: Formal Proofs of Theorems 1--4}
+
+\subsection*{Proof of Theorem 1 (Self-Adjoint SPD Reciprocity and LCP/SOCCP Well-Posedness)}
+Let $\hat{\Phi}_\theta \in \mathbb{R}^{n\times r}$ and $\hat{s}_\theta \in \mathbb{R}_{>0}^n$ denote the neural backbone outputs with strictly positive floor $s_{\min}=\min_i \hat{s}_{\theta,i}>0$ enforced structurally via $\hat{s}_\theta = \operatorname{softplus}(\tilde{s}_\theta) + s_{\mathrm{floor}}$. Define $\hat{\mathcal{G}}_\theta = \hat{\Phi}_\theta\hat{\Phi}_\theta^\top + \operatorname{diag}(\hat{s}_\theta)$.
+\begin{enumerate}
+  \item \textbf{Exact Symmetry and Coercivity:} Clearly $\hat{\mathcal{G}}_\theta^\top = \hat{\mathcal{G}}_\theta$ (preserving Green's identity in scalar elliptic VIs, Betti reciprocity in linear elasticity, and conservative tangent symmetry $K_{\mathrm{tan}}=\nabla^2\Pi$ under dead loads in finite-strain hyperelasticity). For any nonzero $v\in\mathbb{R}^n$,
+  $$v^\top\hat{\mathcal{G}}_\theta v = \|\hat{\Phi}_\theta^\top v\|_2^2 + \sum_{i=1}^n \hat{s}_{\theta,i} v_i^2 \ge s_{\min}\|v\|_2^2 > 0,$$
+  so $\lambda_{\min}(\hat{\mathcal{G}}_\theta) \ge s_{\min} > 0$ unconditionally for all weights $\theta$ and medium realizations $a$.
+  \item \textbf{Unconditional LCP Uniqueness:} For any full-column-rank constraint extractor $C\in\mathbb{R}^{n\times m}$, $A = C^\top\hat{\mathcal{G}}_\theta C$ satisfies $y^\top A y \ge s_{\min}\|Cy\|_2^2 > 0$ for all $y\ne 0$. Hence $A\succ 0$ is a symmetric $P$-matrix; by the Samelson--Thrall--Wesler theorem, the LCP $w=A\lambda+q\ge 0$, $\lambda\ge 0$, $w^\top\lambda=0$ admits a unique global primal--dual solution for every $(f,\psi)$.
+  \item \textbf{2D/3D Frictional Delassus Monotonicity:} For Signorini--Coulomb contact with full-column-rank boundary trace $B\in\mathbb{R}^{n\times d n_c}$, $\hat{G}_\theta = B^\top\hat{\mathcal{G}}_\theta B \succ 0$ is unconditionally SPD and strongly monotone on $\mathbb{R}^{d n_c}$, guaranteeing strictly convex normal subproblems and unique Alart--Curnier frictional solutions below the Klarbring--Pang coercivity threshold $\mu_{\mathrm{KP}}(\hat{G}_\theta)$ (while noting that active slip renders the coupled Alart--Curnier tangent Jacobian non-symmetric). \hfill\textbf{Q.E.D.}
+\end{enumerate}
+
+\subsection*{Proof of Theorem 2 (Woodbury Complexity, Overflow-Free IPM Safeguard, and 1-Solve Exact IFT)}
+\begin{enumerate}
+  \item \textbf{Mesh-Linear Woodbury Inversion:} On any active set $\mathcal{A}\subseteq\{1,\dots,n\}$ ($m=|\mathcal{A}|\le n$), with $S_{\mathcal{A}}=\operatorname{diag}(\hat{s}_{\mathcal{A}})\succ 0$,
+  $$\bigl(S_{\mathcal{A}} + \hat{\Phi}_{\mathcal{A}}\hat{\Phi}_{\mathcal{A}}^\top\bigr)^{-1} b_{\mathcal{A}} = S_{\mathcal{A}}^{-1} b_{\mathcal{A}} - S_{\mathcal{A}}^{-1}\hat{\Phi}_{\mathcal{A}} M_{\mathcal{A}}^{-1} \hat{\Phi}_{\mathcal{A}}^\top S_{\mathcal{A}}^{-1} b_{\mathcal{A}}, \qquad M_{\mathcal{A}} = I_r + \hat{\Phi}_{\mathcal{A}}^\top S_{\mathcal{A}}^{-1}\hat{\Phi}_{\mathcal{A}} \succeq I_r.$$
+  Cholesky factorization of $M_{\mathcal{A}}\succeq I_r$ never breaks down and costs $\mathcal{O}(mr^2 + r^3) = \mathcal{O}(nr^2 + r^3)$ flops.
+  \item \textbf{Overflow-Free Woodbury--Mehrotra Barrier Step:} For strictly positive $(\lambda,w)>0$ with dual residual $r_d = (\operatorname{diag}(\hat{s}) + \hat{\Phi}\hat{\Phi}^\top)\lambda - w + q$ and complementarity residual $r_c = \lambda\odot w - \sigma\mu_c\mathbf{1}$ (+ Mehrotra second-order corrector), multiplying row $i$ of the eliminated normal equations by $d_{\mathrm{inv},i} = \lambda_i / (\hat{s}_i\lambda_i + w_i) \in [0, 1/\hat{s}_i]$ avoids all division by vanishing $\lambda_i\to 0^+$:
+  $$\bigl(I_n + D_{\mathrm{inv}}\hat{\Phi}\hat{\Phi}^\top\bigr)\Delta\lambda = y, \qquad y_i = \frac{-\lambda_i r_{d,i} - r_{c,i}}{\hat{s}_i\lambda_i + w_i}, \qquad \Delta w = \hat{\mathcal{G}}_\theta\Delta\lambda + r_d,$$
+  solved via $r\times r$ Cholesky of $M_{\mathrm{ipm}}=I_r+\hat{\Phi}^\top D_{\mathrm{inv}}\hat{\Phi}\succeq I_r$ in $\mathcal{O}(nr^2+r^3)$ time (we implement Mehrotra's fast predictor--corrector heuristic; standard safeguarded central-path variants establish polynomial $\mathcal{O}(\sqrt{n}(nr^2+r^3)\log(1/\epsilon))$ worst-case complexity).
+  \item \textbf{Single-Solve Exact IFT:} At any strictly complementary root of $F(\hat{\lambda}^*(\theta),\theta)=0$ with nonsingular generalized Jacobian $J=\partial_\lambda F(\hat{\lambda}^*,\theta)$, the stop-gradient update $\hat{\lambda}_{\mathrm{ift}}(\theta) = \hat{\lambda}^*_{\mathrm{det}} - J_{\mathrm{det}}^{-1} F(\hat{\lambda}^*_{\mathrm{det}},\theta)$ satisfies $\hat{\lambda}_{\mathrm{ift}}(\theta)=\hat{\lambda}^*$ and $\nabla_\theta\mathcal{L}(\hat{\lambda}_{\mathrm{ift}}) = -(\partial_\theta F)^\top J^{-\top}\nabla_\lambda\mathcal{L}$ in one linear solve and $\mathcal{O}(1)$ activation memory with respect to solver iteration depth $K$. \hfill\textbf{Q.E.D.}
+\end{enumerate}
+
+\subsection*{Proof of Theorem 3 (Conditional Continuous Energy Stability and Weyl Spectral-Truncation Limit)}
+Let $V=H_0^1(\Omega)$ with dual $V^*=H^{-1}(\Omega)$ and self-adjoint coercive $\mathcal{G},\hat{\mathcal{G}}_\theta: V^*\to V$. Assume $\varepsilon_{\mathcal{G}}=\|\mathcal{G}^{-1/2}(\hat{\mathcal{G}}_\theta-\mathcal{G})\mathcal{G}^{-1/2}\|_{\mathcal{L}(L^2(\Omega))}<1$, so $(1-\varepsilon_{\mathcal{G}})\mathcal{G}\preceq \hat{\mathcal{G}}_\theta\preceq (1+\varepsilon_{\mathcal{G}})\mathcal{G}$.
+\begin{enumerate}
+  \item \textbf{Dual Variational Inequalities \& Multiplier Perturbation:} Taking $\mu=\hat{\lambda}^*$ in $\langle\mu-\lambda^*,\mathcal{G}(f+\lambda^*)-\psi\rangle\ge 0$ and $\mu=\lambda^*$ in $\langle\mu-\hat{\lambda}^*,\hat{\mathcal{G}}_\theta(f+\hat{\lambda}^*)-\psi\rangle\ge 0$ and adding gives $(1-\varepsilon_{\mathcal{G}})\|e_\lambda\|_{\mathcal{G}}^2 \le \varepsilon_{\mathcal{G}}\|e_\lambda\|_{\mathcal{G}}\|f+\lambda^*\|_{\mathcal{G}}$ for $e_\lambda=\hat{\lambda}^*-\lambda^*$, hence $\|e_\lambda\|_{\mathcal{G}} \le \tfrac{\varepsilon_{\mathcal{G}}}{1-\varepsilon_{\mathcal{G}}}(\|f\|_{\mathcal{G}}+\|\lambda^*\|_{\mathcal{G}})$.
+  \item \textbf{Primal Energy-Norm Stability:} Writing $\hat{u}^* - u^* = (\hat{\mathcal{G}}_\theta-\mathcal{G})(f+\lambda^*) + \hat{\mathcal{G}}_\theta e_\lambda$ gives
+  $$\|\hat{u}^* - u^*\|_{\mathcal{G}^{-1}} \le \varepsilon_{\mathcal{G}}\|f+\lambda^*\|_{\mathcal{G}} + (1+\varepsilon_{\mathcal{G}})\|e_\lambda\|_{\mathcal{G}} \le \frac{2\,\varepsilon_{\mathcal{G}}}{1-\varepsilon_{\mathcal{G}}}\bigl(\|f\|_{\mathcal{G}} + \|\lambda^*\|_{\mathcal{G}}\bigr).$$
+  \item \textbf{Weyl Spectral-Truncation Limit for Fixed Rank $r$:} Let $0 < \lambda_{\min}(\mathcal{G}_h) = \lambda_n(\mathcal{G}_h) \le \dots \le \lambda_{r+1}(\mathcal{G}_h) \le \dots \le \lambda_1(\mathcal{G}_h)$ denote eigenvalues of the discrete elliptic Green's operator $\mathcal{G}_h = K_h^{-1}$ with orthonormal eigenvectors $\{e_k\}_{k=1}^n$. By Weyl's asymptotic law in $d$ spatial dimensions, $\lambda_k(\mathcal{G}_h)\sim k^{-2/d}$ and $\lambda_{\min}(\mathcal{G}_h)\sim h^2\to 0$ as $h\to 0$. For any rank-$r$ plus diagonal surrogate $\hat{\mathcal{G}}_\theta = \hat{\Phi}_\theta\hat{\Phi}_\theta^\top + \operatorname{diag}(\hat{s}_\theta)$ with $0 < s_{\min} \le \hat{s}_{\theta,i} \le s_{\max}$ (corresponding under $h$-scaled finite-volume weighting to a continuous low-rank-plus-multiplication map), both terms of the relative spectral lower bound follow by evaluating the Rayleigh quotient $\bigl|\langle v, (\hat{\mathcal{G}}_\theta - \mathcal{G}_h)v\rangle\bigr| / \langle v, \mathcal{G}_h v\rangle \le \varepsilon_{\mathcal{G}}(h)$:
+  \begin{itemize}
+    \item \emph{Lower-tail (mid-frequency truncation) term:} Since $\operatorname{rank}(\hat{\Phi}_\theta^\top)\le r$, the $(r+1)$-dimensional leading eigenspace $E_{r+1}=\operatorname{span}\{e_1,\dots,e_{r+1}\}$ intersects $\ker(\hat{\Phi}_\theta^\top)$ nontrivially. Choosing unit $v_0\in E_{r+1}\cap\ker(\hat{\Phi}_\theta^\top)$ yields $\langle v_0, \hat{\mathcal{G}}_\theta v_0\rangle = \langle v_0, \operatorname{diag}(\hat{s}_\theta) v_0\rangle \le s_{\max}$ while $\langle v_0, \mathcal{G}_h v_0\rangle \ge \lambda_{r+1}(\mathcal{G}_h)$, so $\varepsilon_{\mathcal{G}}(h) \ge (\lambda_{r+1}(\mathcal{G}_h) - s_{\max})/\lambda_{r+1}(\mathcal{G}_h) = 1 - s_{\max}/\lambda_{r+1}(\mathcal{G}_h)$. In particular, if $s_{\max}\to 0$ as $h\to 0$, then $\liminf_{h\to 0}\varepsilon_{\mathcal{G}}(h)\ge 1$.
+    \item \emph{Upper-tail (high-frequency diagonal floor) term:} Choosing the smallest-eigenvalue unit mode $v_{\mathrm{hi}}=e_n$ gives $\langle v_{\mathrm{hi}}, \mathcal{G}_h v_{\mathrm{hi}}\rangle = \lambda_{\min}(\mathcal{G}_h)\sim h^2$ and $\langle v_{\mathrm{hi}}, \hat{\mathcal{G}}_\theta v_{\mathrm{hi}}\rangle \ge s_{\min}$, so $\varepsilon_{\mathcal{G}}(h) \ge s_{\min}/\lambda_{\min}(\mathcal{G}_h) - 1$. In particular, for any fixed $s_{\min}>0$, $\varepsilon_{\mathcal{G}}(h)\to\infty$ as $h\to 0$.
+  \end{itemize}
+  Combining both bounds yields $\varepsilon_{\mathcal{G}}(h)\ge \max\bigl(1 - s_{\max}/\lambda_{r+1}(\mathcal{G}_h),\, s_{\min}/\lambda_{\min}(\mathcal{G}_h)-1\bigr)$. Thus Eq.~(7) holds on the resolved $r$-dimensional spectral subspace (explaining $h$-stable $L_2$ displacement accuracy from $32^2$ to $128^2$), while proving mathematically why raw discrete PDE residuals increase under refinement and why coupling to Theorem~4's high-frequency V-cycle smoother is essential. \hfill\textbf{Q.E.D.}
+\end{enumerate}
+
+\subsection*{Proof of Theorem 4 (Unconditional SPD Multilevel Exact-Adjoint Neural-Schur V-Cycle)}
+Let $V_0\subset V_1\subset\dots\subset V_L$ be nested or quasi-nested (e.g., $21\to 13$ at 126k and $17\to 13$ at 418k) with strict coarsening $h_{\ell-1}/h_\ell\le 2$, bounded ellipticity contrast, inactive stiffness $A_\ell=K_{\ell,\mathcal{I}\mathcal{I}}\succ 0$ (rediscretized with trilinearly restricted $E_f$ and nearest-neighbor active-set restriction), smoother $W_\ell=\omega\operatorname{diag}(A_\ell)^{-1}$ ($\rho(W_\ell A_\ell)<2$), and exact adjoint transfers $I_\ell^{\ell-1}=(I_{\ell-1}^\ell)^\top$.
+\begin{enumerate}
+  \item \textbf{Unconditional SPD Induction:} At $\ell=0$, $P_{0,\mathcal{I}} = \hat{\mathcal{G}}_{0,\mathcal{I}\mathcal{I}} - \hat{\mathcal{G}}_{0,\mathcal{I}\mathcal{A}}\hat{\mathcal{G}}_{0,\mathcal{A}\mathcal{A}}^{-1}\hat{\mathcal{G}}_{0,\mathcal{A}\mathcal{I}}\succ 0$ by Theorem~1 (Schur complement of an SPD matrix), and wrapping it with the symmetric coarse damped-Jacobi smoother gives $B_0 = W_0(2I-A_0 W_0) + (I-W_0 A_0)P_{0,\mathcal{I}}(I-A_0 W_0)\succ 0$ since $2W_0^{-1}-A_0\succ 0$. Inductively,
+  $$x^\top B_\ell x = (W_\ell x)^\top(2W_\ell^{-1}-A_\ell)(W_\ell x) + \bigl\|B_{\ell-1}^{1/2} I_\ell^{\ell-1}(I-A_\ell W_\ell)x\bigr\|_2^2 > 0 \quad \forall x\ne 0,$$
+  proving $B_L\succ 0$ unconditionally for all $L\ge 0$ and monotonic $A$-norm PCG convergence.
+  \item \textbf{Conditioning Bound:} Under bounded coarsening $h_{\ell-1}/h_\ell\le 2$, bounded contrast, and Galerkin or finite-depth spectrally equivalent rediscretized coarse operators, Xu--Zikatanov subspace decomposition yields $\kappa(B_L A_L)\le C_0/(1-\varepsilon_0)=\mathcal{O}(1)$ (whereas single-jump transfer across $H/h\gg 2$ incurs $\kappa=\mathcal{O}((H/h)^2)$ and $\mathcal{O}(H/h)$ PCG growth). \hfill\textbf{Q.E.D.}
+\end{enumerate}
+
+\clearpage
+\section*{Supplementary Note 2: Algorithmic Specifications (Algorithms S1--S4)}
+\addcontentsline{toc}{section}{Supplementary Note 2: Algorithmic Specifications (Algorithms S1--S4)}
+
+\begin{algbox}{Algorithm S1}{Safeguarded GPU Woodbury-PDAS + Overflow-Free Woodbury--Mehrotra IPM \& 1-Solve IFT}
+\textbf{Input:} Predicted $(\hat{\Phi}_\theta\in\mathbb{R}^{n\times r},\,\hat{s}_\theta\in\mathbb{R}_{>0}^n)$; load $f$, obstacle $\psi$; tolerance $\tau=10^{-10}$; scaling $c_i=1/\hat{s}_{\theta,i}$.\\
+\textbf{1.} Compute unconstrained baseline $\hat{u}_0 = \hat{\Phi}_\theta(\hat{\Phi}_\theta^\top f) + \hat{s}_\theta\odot f$; set $\mathcal{A}^{(0)}=\{i:\hat{u}_{0,i}<\psi_i\}$, $\lambda^{(0)}=0$.\\
+\textbf{2.} \textbf{Fast Woodbury-PDAS loop} ($k=0,\dots,19$, stop-gradient forward pass):\\
+\hspace*{1.2em}Factor $M_{\mathcal{A}}=I_r+\hat{\Phi}_{\mathcal{A}}^\top\operatorname{diag}(\hat{s}_{\mathcal{A}})^{-1}\hat{\Phi}_{\mathcal{A}}$ via $r\times r$ Cholesky; solve $\lambda_{\mathcal{A}}^{(k+1)}$ via Woodbury; set $w=\hat{\mathcal{G}}_\theta\lambda^{(k+1)}+\hat{u}_0-\psi$.\\
+\hspace*{1.2em}Update $\mathcal{A}^{(k+1)}=\{i:\lambda_i^{(k+1)}-c_i w_i>0\}$; mark converged when $\max(\|\min(w,0)\|_\infty,\|\min(\lambda,0)\|_\infty,\|w\odot\lambda\|_\infty)\le\tau$.\\
+\textbf{3.} \textbf{Overflow-free Woodbury--Mehrotra IPM safeguard} (non-converged instances only):\\
+\hspace*{1.2em}Form $d_{\mathrm{inv}}=\lambda/(\hat{s}\lambda+w)\in[0,1/\hat{s}]$ and $y=(-\lambda\odot r_d - r_c)/(\hat{s}\lambda+w)$; solve $M_{\mathrm{ipm}}=I_r+\hat{\Phi}^\top\operatorname{diag}(d_{\mathrm{inv}})\hat{\Phi}$ via $r\times r$ Cholesky for $\Delta\lambda$; recover $\Delta w=\hat{\mathcal{G}}_\theta\Delta\lambda+r_d$ with zero division by $\lambda$.\\
+\textbf{4.} \textbf{1-Solve Exact IFT attachment} (training and inverse design): freeze converged $(\lambda^*,\mathcal{A}^*)$, evaluate differentiable residual $F_{\mathcal{A}^*}(\lambda^*;\theta)=[\hat{\mathcal{G}}_\theta(f+\lambda^*)]_{\mathcal{A}^*}-\psi_{\mathcal{A}^*}$, apply one frozen-Jacobian Woodbury solve $\lambda_{\mathrm{ift},\mathcal{A}^*}=\lambda^*_{\mathcal{A}^*} - (\hat{\mathcal{G}}_{\mathrm{det},\mathcal{A}^*\mathcal{A}^*})^{-1}F_{\mathcal{A}^*}$ (with $\lambda_{\mathrm{ift},\mathcal{I}^*}=0$), and return $\hat{u}^*=\hat{\mathcal{G}}_\theta(f+\lambda_{\mathrm{ift}})$.
+\end{algbox}
+
+\begin{algbox}{Algorithm S2}{3D Alart--Curnier Semismooth Newton SOCCP \& Anderson-Accelerated Hybrid Defect Correction}
+\textbf{Input:} Predicted SPD Delassus $\hat{G}_\theta=B^\top\hat{\mathcal{G}}_\theta B\succ 0$, $\mu\ge 0$, zero-atomic FEM $K(E)$, load $\mathbf{f}_{\mathrm{ext}}$, die $\psi$, $\rho=1/\operatorname{mean}(\operatorname{diag}(\hat{G}_\theta))$.\\
+\textbf{1.} \textbf{Pure Surrogate SOCCP + 1-Solve IFT:} Solve $\Phi_{\mathrm{AC}}(\lambda)=0$ with $\Phi_n=\lambda_n-\max(0,\lambda_n-\rho g_n)$ ($g_n=\psi-u_n$) and $\Phi_t=\vec{\lambda}_t - \Pi_{\mathcal{B}(0,\mu\max(0,\lambda_n-\rho g_n))}(\vec{\lambda}_t + \rho \mathbf{u}_t)$ via batched damped semismooth Newton (1-solve non-symmetric linear IFT $\partial_\lambda\Phi_{\mathrm{AC}}\,\mathrm{d}\hat{\lambda}^*=-\partial_\theta\Phi_{\mathrm{AC}}$); warm-start $\lambda^{(0)}=\hat{\lambda}^*$.\\
+\textbf{2.} \textbf{Certified Hybrid Defect Correction} ($m=0,1,\dots$ until bulk equilibrium $<10^{-10}$ and SOCCP KKT $<10^{-10}$):\\
+\hspace*{1.2em}\textbf{(a)} Solve $K(E)\mathbf{u}^{(m)} = \mathbf{f}_{\mathrm{ext}} - B\lambda^{(m)}$ via Two-Level Neural-Schur PCG with Eisenstat--Walker tolerance $\eta_m$.\\
+\hspace*{1.2em}\textbf{(b)} Form boundary defect $\mathbf{d}^{(m)} = (\psi-\mathbf{u}_n^{(m)},\,-\mathbf{u}_t^{(m)}) - \hat{G}_{\mathrm{eff}}\lambda^{(m)}$ with $\hat{G}_{\mathrm{eff}}=\alpha_G\hat{G}_\theta+\beta_K\operatorname{diag}(K_{bb})^{-1}$ ($\alpha_G=1.25$, $\beta_K=0.35$).\\
+\hspace*{1.2em}\textbf{(c)} Solve fixed-point SOCCP $\tilde{\mathbf{g}}(\tilde{\lambda})=\hat{G}_{\mathrm{eff}}\tilde{\lambda}+\mathbf{d}^{(m)}$ via Alart--Curnier SSN to obtain candidate $\tilde{\lambda}^{(m)}$.\\
+\hspace*{1.2em}\textbf{(d)} Apply per-sample Anderson acceleration ($m_{\mathrm{AA}}=5$) to $g^{(m)}=\tilde{\lambda}^{(m)}-\lambda^{(m)}$ and project onto the Coulomb cone.
+\end{algbox}
+
+\begin{algbox}{Algorithm S3}{Finite-Strain Neo-Hookean Newton--Schur Tangent Surrogate \& Homotopy Certified Hybrid V-Cycle}
+\textbf{Input:} Modulus $E$, external load $\mathbf{f}_{\mathrm{ext}}$, die $\psi$, friction $\mu$; neural linear + tangent network $(\mathcal{N}_{\mathrm{lin}},\mathcal{N}_{\mathrm{tan}})$.\\
+\textbf{1.} \textbf{Pure Surrogate (3 Neural Newton--Schur Steps):} Initialize $\mathbf{u}^{(0)}=\mathbf{0}$. For $k=0,1,2$: compute kinematic invariants $(\nabla\mathbf{u}^{(k)},\ln J)$, predict $(\hat{\mathcal{G}}_{\mathrm{tan}}^{(k)},\hat{\mathbf{r}}_{\mathrm{nl}}^{(k)})$ gated by $\tanh(8\,\mathrm{rms}(\nabla\mathbf{u}^{(k)}))$, solve Alart--Curnier SOCCP for $\lambda^{(k+1)}$, and update $\mathbf{u}^{(k+1)}=\hat{\mathbf{r}}_{\mathrm{nl}}^{(k)}+\hat{\mathcal{G}}_{\mathrm{tan}}^{(k)}(\mathbf{f}_{\mathrm{ext}}-B\lambda^{(k+1)})$.\\
+\textbf{2.} \textbf{Certified Hybrid Newton--Schur V-Cycle:} Warm-start from $(\mathbf{u}^{(3)},\lambda^{(3)})$ with Jacobian floor safeguard ($J>0.16$); at each outer Newton step assemble exact consistent tangent $K_{\mathrm{tan}}(\mathbf{u}^{(m)})$, solve bulk Newton update via Two-Level Tangent-Schur PCG, backtrack to preserve $J>0.16$, and update $\lambda$ via Anderson-accelerated Alart--Curnier defect correction ($\beta=0.70$, identical across solvers). Any non-converged sample triggers automatic 5-stage load/indentation homotopy ($s\in\{0.20,0.45,0.70,0.88,1.00\}$).
+\end{algbox}
+
+\begin{algbox}{Algorithm S4}{Unconditionally SPD Multilevel Exact-Adjoint Neural-Schur V-Cycle Preconditioner}
+\textbf{Input:} Grid hierarchy $V_0\subset\dots\subset V_L$ ($h_{\ell-1}/h_\ell\le 2$), pre-built matrix-free operators $A_\ell$ and exact-adjoint transfers $I_\ell^{\ell-1}=(I_{\ell-1}^\ell)^\top$, coarse neural compliance $(\hat{\Phi}_0,\hat{s}_0)$, active-set mask $\mathcal{A}_L$, residual $r_L$.\\
+\textbf{1.} Restrict active masks geometrically to $\mathcal{A}_\ell$ and pre-factor the $r\times r$ coarse Woodbury active-set matrix $M_{0,\mathcal{A}}=I_r+\hat{\Phi}_{0,\mathcal{A}}^\top\operatorname{diag}(\hat{s}_{0,\mathcal{A}})^{-1}\hat{\Phi}_{0,\mathcal{A}}$ once per outer PDAS step.\\
+\textbf{2.} \textbf{Recursive V-Cycle $\mathrm{VCycle}(\ell, r_\ell)$:} If $\ell=0$, return $B_0 r_0$ using symmetric coarse smoother + exact Theorem~2 Woodbury active-set Schur complement $P_{0,\mathcal{I}}r_0$. Otherwise: (a) pre-smooth $x_\ell = W_\ell r_\ell$ ($W_\ell=\omega\operatorname{diag}(A_\ell)^{-1}$); (b) restrict residual $r_{\ell-1} = I_\ell^{\ell-1}(r_\ell - A_\ell x_\ell)$; (c) recurse $e_{\ell-1} = \mathrm{VCycle}(\ell-1, r_{\ell-1})$; (d) prolongate $x_\ell \leftarrow x_\ell + I_{\ell-1}^\ell e_{\ell-1}$; (e) post-smooth $x_\ell \leftarrow x_\ell + W_\ell(r_\ell - A_\ell x_\ell)$ and return $x_\ell$.
+\end{algbox}
+
+\clearpage
+\section*{Supplementary Note 3: Supplementary Figures S1--S5}
+\addcontentsline{toc}{section}{Supplementary Note 3: Supplementary Figures S1--S5}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/SI_FigS1_Obstacle_Diagnostics.pdf}
+\caption{\textbf{Heterogeneous Obstacle VI: Spatial Error Fields ($64^2$ and Zero-Shot $128^2$) and Full $n=200$ Empirical Per-Sample Distributions.} \textbf{a--e}, Representative $64^2$ OOD-Hard instance showing exact $u^*$ with active contact contour (white) and pointwise errors $|u-u^*|$ on a shared scale. \textbf{f--j}, Zero-shot $128^2$ rough obstacle $\psi$, exact $u^*$, and pointwise errors (trained exclusively at $64^2$). \textbf{k,l}, Full $n=200$ empirical per-sample distributions (Seed~42, including fair capacity-matched 4.80M float32-warmup \texttt{Transolver-2D} and 4.83M GroupNorm \texttt{CNO-2D}) on OOD-Hard (\textbf{k}) and $5\times$ non-homogeneous overloads (\textbf{l}).}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/SI_FigS2_LShape_And_MixedFriction.pdf}
+\caption{\textbf{Perforated L-Shaped Domain (Zero Prior) and Genuine Mixed Stick--Slip 2D/3D Frictional Contact Diagnostics.} \textbf{a--d}, Independent unseen L-shape test instance showing exact $u^*$ with active contact contour around the internal circular void and pointwise errors. \textbf{e}, 2D mixed stick--slip normal traction $\lambda_n(x)$ on OOD-Hard ($\mu=0.50$). \textbf{f}, 2D bulk displacement error magnitude $\|\mathbf{u}-\mathbf{u}^*\|_2$ comparing \texttt{FNO-2D} (bottom) and \texttt{Schur-KKT-NO} (top). \textbf{g}, 3D Free / Stick / Slip zone map demonstrating non-degenerate mixed interior stick (blue) and boundary slip (orange). \textbf{h}, Active-node 3D Lorentz Coulomb cone audit showing both interior stick points ($\|\vec{\lambda}_t\|_2<\mu\lambda_n$) and boundary slip points ($\|\vec{\lambda}_t\|_2=\mu\lambda_n$).}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/SI_FigS3_NeoHookean_Diagnostics.pdf}
+\caption{\textbf{Finite-Strain Compressible Neo-Hookean Contact: Deformed Mesh Gallery, Tractions, and Full $n=100$ Four-Split Distributions.} \textbf{a--c}, Three unseen finite-strain indentation instances ($\mu=0.50$, shared displacement scale; \textbf{b} corresponds to main Fig.~3e) with dark-pill legend showing exact Neo-Hookean FEM (white), \texttt{Tangent-Schur-KKT-NO} (yellow), and small-strain linear FEM (red dashed). \textbf{d}, Surface normal ($\lambda_n$) and tangential ($\lambda_t$) contact traction comparison on Case~\#1 across exact FEM, pure \texttt{Tangent-Schur-KKT-NO}, and certified Two-Level Hybrid. \textbf{e--h}, Full $n=100$ empirical distributions (Seed~42) across all four splits including fair 5.93M GroupNorm \texttt{CNO-2D}, 5.93M float32-warmup \texttt{Transolver-2D}, and 5.96M static \texttt{Linear Schur-KKT}.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/SI_FigS4_Reynolds_And_3D_Ladder.pdf}
+\caption{\textbf{Textured Reynolds Cavitation Gallery and Single-Pass 3D Multilevel Diagnostics (3.5k to 1.38M DOFs).} \textbf{a--d}, Independent unseen textured bearing showing film thickness $h(x,y)$, exact $p^*$ with $p=0$ cavitation contour, and pointwise errors for \texttt{FNO-2D} vs.\ \texttt{Schur-KKT-NO}. \textbf{e--g}, Certified 126,075-DOF 3D contact top-surface fields: modulus $E$, indentation $u_z$, and normal traction $\lambda_n$ ($\times 10^{-4}$). \textbf{h}, Head-to-head single-pass wall-clock solve time and variance across all four 3D solvers (Cold Opt-GMG, FMG-VI Opt-GMG, Single-Jump 2-Lvl, and Multilevel Neural-Schur) from 3.5k to 1.38M DOFs plus 126k ersatz soft-material cavity ($E_{\mathrm{void}}=10^{-3}$).}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/SI_FigS5_IFT_Inverse_And_MillionDOF.pdf}
+\caption{\textbf{Differentiable 1-Solve Exact IFT Contact Engine (Inverse Material Identification \& Mixed Stick--Slip Die Optimization), Dual-Parity Friction, and 100:1 Contrast Diagnostics.} \textbf{a--c}, Unseen heterogeneous diffusivity $a^*(x,y)$ (OOD-Hard probes, 2\% noise) vs.\ fields recovered by \texttt{1-Solve IFT} and \texttt{Zero-Order SPSA}. \textbf{d}, Quantitative inverse recovery across all four probe/noise regimes ($n=20$, mean $\pm$ s.d.). \textbf{e}, Mixed stick--slip 2D frictional die optimization ($\mu=0.50$, Case~\#2), showing exact float64 FEM-SOCCP normal ($\lambda_n^*$) and tangential ($|\lambda_t^*|$) profiles before and after 1-solve Alart--Curnier IFT optimization with distinct normal and tangential peak reductions. \textbf{f}, Per-case ($n=10$) exact FEM peak normal stress drop comparing \texttt{1-Solve IFT} vs.\ matched-budget \texttt{SPSA}. \textbf{g}, Tier-2 dual-supervision parity across all four continuum suites (2D/3D mixed friction, Neo-Hookean, and Reynolds cavitation) comparing \texttt{FNO}, \texttt{ScaleNorm-FNO}, \texttt{CNO}, and \texttt{U-Net}/\texttt{3D-UNet} trained with identical primal+dual $(u^*+\lambda^*)$ targets against \texttt{Schur-KKT-NO}. \textbf{h}, Extreme 100:1 stiffness-contrast 180k-DOF 3D composite stress test ($n=10$, mean $\pm$ s.d.) comparing \texttt{Nested FMG-GMG}, \texttt{FMG-VI GMG}, \texttt{Cold GMG}, and our compact rank-64 neural coarse solver.}
+\end{figure}
+
+\clearpage
+\section*{Supplementary Note 4: Complete Per-Suite 3-Seed, Capacity-Matched, Nonlinear, 1.38M-DOF 3D, IFT \& Two-Sided Statistical Tables}
+\addcontentsline{toc}{section}{Supplementary Note 4: Complete Benchmark, Statistical, Capacity-Matched \& IFT Tables (Tables S1--S13)}
+
+\noindent\emph{Table formatting protocol:} In every table below, boldface is assigned programmatically to strictly the best finite value(s) (including exact ties) per comparable metric column (or per row in Table~S5). Metadata and non-comparable columns (e.g., parameter counts, training sizes) are never bolded.
+
+\begin{table}[ht]\centering
+\caption{\textbf{Heterogeneous 2D Obstacle VI ($64\times 64$, 3 seeds, mean $\pm$ s.d.; Worst Comp.\ across all splits; fair capacity-matched GroupNorm CNO and float32-warmup Transolver).}}
+\scriptsize\resizebox{\textwidth}{!}{\begin{tabular}{lcccccccc}
+\toprule Model & ID $u$ (\%) & 5$\times$ Homog. & 5$\times$ Non-Hom. & OOD-Hard $u$ & F1 (\%) & Worst Comp. & True PDE (\%) & GPU (ms) \\
+\midrule DeepONet & 3.44 $\pm$ 0.01 & 25.54 $\pm$ 5.14 & 97.74 $\pm$ 68.22 & 39.09 $\pm$ 14.43 & 24.2 & $8.2\times 10^{3}$ & 102.6 & \textbf{0.03} \\
+U-Net & 2.18 $\pm$ 0.12 & 52.03 $\pm$ 1.75 & 24.43 $\pm$ 0.94 & 43.86 $\pm$ 1.84 & 4.3 & $1.6\times 10^{3}$ & 103.4 & 0.11 \\
+FNO-2D & 1.57 $\pm$ 0.07 & 11.71 $\pm$ 1.21 & 20.37 $\pm$ 5.43 & 70.72 $\pm$ 3.03 & 14.9 & $6.4\times 10^{3}$ & 4398.0 & 0.05 \\
+U-NO & 1.14 $\pm$ 0.23 & 15.33 $\pm$ 2.95 & 23.48 $\pm$ 9.80 & 57.74 $\pm$ 3.25 & 20.6 & $3.3\times 10^{3}$ & 3487.9 & 0.09 \\
+Transolver-2D (4.80M Matched) & 9.28 $\pm$ 0.93 & 59.82 $\pm$ 8.08 & 280.88 $\pm$ 115.43 & 110.24 $\pm$ 11.09 & 7.8 & $2.6\times 10^{4}$ & 5585.1 & 1.31 \\
+CNO-2D (4.83M GroupNorm) & 2.62 $\pm$ 0.33 & 22.45 $\pm$ 3.07 & 61.56 $\pm$ 31.56 & 78.55 $\pm$ 20.49 & 12.5 & $2.5\times 10^{3}$ & 1433.7 & 0.80 \\
+ScaleNorm-FNO & 1.80 $\pm$ 0.04 & 2.08 $\pm$ 0.03 & 33.43 $\pm$ 3.50 & 24.59 $\pm$ 3.61 & 18.7 & $8.9\times 10^{3}$ & 1275.4 & 0.05 \\
+PostHoc-ReLU-FNO & 1.41 $\pm$ 0.07 & 11.70 $\pm$ 1.22 & 8.74 $\pm$ 2.99 & 70.70 $\pm$ 3.03 & 14.8 & $6.4\times 10^{3}$ & 4403.3 & 0.06 \\
+Soft-KKT-FNO & 1.96 $\pm$ 0.56 & 17.86 $\pm$ 3.96 & 19.16 $\pm$ 3.81 & 48.03 $\pm$ 6.95 & 51.2 & $1.9\times 10^{2}$ & 2518.9 & 0.04 \\
+Schur-KKT-NO (BlackBox-IFT) & 0.43 $\pm$ 0.01 & 0.44 $\pm$ 0.01 & \textbf{0.99 $\pm$ 0.02} & \textbf{0.82 $\pm$ 0.01} & \textbf{92.1} & $\mathbf{1.0}\times\mathbf{10}^{-10}$ & 89.5 & 2.38 \\
+Schur-KKT-NO (Phys-Guided) & \textbf{0.41 $\pm$ 0.01} & \textbf{0.42 $\pm$ 0.00} & 1.25 $\pm$ 0.01 & 0.84 $\pm$ 0.00 & 80.9 & $2.7\times 10^{-9}$ & \textbf{63.8} & 2.27 \\ \bottomrule
+\end{tabular}}\end{table}
+
+\begin{table}[ht]\centering
+\caption{\textbf{Zero-Shot Cross-Resolution Generalization on Obstacle VI ($32^2\to 64^2\to 128^2$, 3 seeds).}}
+\scriptsize\resizebox{\textwidth}{!}{\begin{tabular}{llccccc}
+\toprule Resolution & Model & Rel-$L_2(u)$ (\%) & Act-F1 (\%) & Max Comp. & True PDE (\%) & GPU (ms) \\
+\midrule 32$^2$ ID & FNO-2D & 3.74 $\pm$ 0.15 & 56.1 & $4.0\times 10^{1}$ & 34.2 & 0.05 \\
+ & Transolver-2D (4.80M Matched) & 9.64 $\pm$ 1.00 & 40.4 & $4.2\times 10^{1}$ & 89.1 & 0.38 \\
+ & CNO-2D (4.83M GroupNorm) & 18.05 $\pm$ 0.41 & 78.3 & $1.9\times 10^{1}$ & \textbf{15.5} & 0.47 \\
+ & ScaleNorm-FNO & 3.32 $\pm$ 0.10 & 67.4 & $3.2\times 10^{1}$ & 46.6 & 0.05 \\
+ & Soft-KKT-FNO & 3.25 $\pm$ 0.33 & 78.0 & $3.2\times 10^{0}$ & 89.7 & \textbf{0.03} \\
+ & Schur-KKT-NO (BlackBox-IFT) & 1.29 $\pm$ 0.01 & 85.9 & $\mathbf{6.4}\times\mathbf{10}^{-13}$ & 26.9 & 0.76 \\
+ & Schur-KKT-NO (Phys-Guided) & \textbf{0.66 $\pm$ 0.02} & \textbf{96.5} & $1.9\times 10^{-12}$ & 17.9 & 0.77 \\
+\midrule
+32$^2$ Hard & FNO-2D & 64.18 $\pm$ 2.89 & 12.7 & $2.4\times 10^{3}$ & 1569.4 & \textbf{0.04} \\
+ & Transolver-2D (4.80M Matched) & 107.25 $\pm$ 11.14 & 8.8 & $6.7\times 10^{3}$ & 2079.5 & 0.37 \\
+ & CNO-2D (4.83M GroupNorm) & 62.14 $\pm$ 19.98 & 18.7 & $7.0\times 10^{2}$ & 487.5 & 0.53 \\
+ & ScaleNorm-FNO & 20.83 $\pm$ 3.17 & 15.4 & $1.3\times 10^{3}$ & 402.8 & 0.05 \\
+ & Soft-KKT-FNO & 42.92 $\pm$ 6.63 & 51.3 & $1.6\times 10^{2}$ & 828.3 & \textbf{0.04} \\
+ & Schur-KKT-NO (BlackBox-IFT) & 2.78 $\pm$ 0.03 & 85.0 & $\mathbf{4.6}\times\mathbf{10}^{-12}$ & 73.8 & 0.59 \\
+ & Schur-KKT-NO (Phys-Guided) & \textbf{0.88 $\pm$ 0.02} & \textbf{96.0} & $2.4\times 10^{-11}$ & \textbf{31.2} & 0.69 \\
+\midrule
+128$^2$ ID & FNO-2D & 2.25 $\pm$ 0.06 & 72.2 & $8.9\times 10^{1}$ & 567.9 & \textbf{0.25} \\
+ & Transolver-2D (4.80M Matched) & 9.43 $\pm$ 0.81 & 62.5 & $1.1\times 10^{2}$ & 1380.2 & 6.20 \\
+ & CNO-2D (4.83M GroupNorm) & 16.37 $\pm$ 0.57 & 15.1 & $8.3\times 10^{1}$ & 174.5 & 1.97 \\
+ & ScaleNorm-FNO & 2.26 $\pm$ 0.01 & 73.8 & $8.6\times 10^{1}$ & 553.5 & 0.26 \\
+ & Soft-KKT-FNO & 2.33 $\pm$ 0.38 & 75.0 & $1.2\times 10^{0}$ & 531.0 & 0.26 \\
+ & Schur-KKT-NO (BlackBox-IFT) & 0.54 $\pm$ 0.02 & \textbf{93.0} & $\mathbf{6.2}\times\mathbf{10}^{-11}$ & \textbf{74.9} & 19.33 \\
+ & Schur-KKT-NO (Phys-Guided) & \textbf{0.44 $\pm$ 0.01} & 84.4 & $6.3\times 10^{-11}$ & 80.1 & 20.68 \\
+\midrule
+128$^2$ 5$\times$ NH & FNO-2D & 20.26 $\pm$ 4.88 & 75.5 & $1.2\times 10^{2}$ & 616.1 & \textbf{0.25} \\
+ & Transolver-2D (4.80M Matched) & 260.28 $\pm$ 103.03 & 78.7 & $5.5\times 10^{2}$ & 5707.6 & 6.20 \\
+ & CNO-2D (4.83M GroupNorm) & 63.87 $\pm$ 26.62 & 81.3 & $2.3\times 10^{3}$ & 805.9 & 2.22 \\
+ & ScaleNorm-FNO & 32.17 $\pm$ 3.34 & \textbf{91.2} & $3.0\times 10^{3}$ & 111.0 & \textbf{0.25} \\
+ & Soft-KKT-FNO & 18.18 $\pm$ 3.91 & 83.0 & $2.6\times 10^{1}$ & 640.2 & 0.26 \\
+ & Schur-KKT-NO (BlackBox-IFT) & \textbf{1.30 $\pm$ 0.01} & 89.5 & $\mathbf{9.8}\times\mathbf{10}^{-11}$ & 81.5 & 42.35 \\
+ & Schur-KKT-NO (Phys-Guided) & 1.60 $\pm$ 0.01 & 85.0 & $1.7\times 10^{-8}$ & \textbf{74.1} & 25.10 \\
+\midrule
+128$^2$ Hard & FNO-2D & 74.04 $\pm$ 2.48 & 17.1 & $5.8\times 10^{3}$ & 12436.3 & 0.26 \\
+ & Transolver-2D (4.80M Matched) & 109.05 $\pm$ 10.63 & 4.2 & $1.0\times 10^{5}$ & 15247.1 & 6.20 \\
+ & CNO-2D (4.83M GroupNorm) & 88.64 $\pm$ 18.33 & 5.1 & $1.0\times 10^{4}$ & 4072.0 & 1.95 \\
+ & ScaleNorm-FNO & 26.61 $\pm$ 3.85 & 18.7 & $6.3\times 10^{3}$ & 4017.8 & \textbf{0.23} \\
+ & Soft-KKT-FNO & 50.88 $\pm$ 6.98 & 52.3 & $1.4\times 10^{2}$ & 7433.8 & 0.24 \\
+ & Schur-KKT-NO (BlackBox-IFT) & \textbf{1.00 $\pm$ 0.01} & \textbf{75.2} & $\mathbf{9.6}\times\mathbf{10}^{-11}$ & 150.0 & 20.46 \\
+ & Schur-KKT-NO (Phys-Guided) & 1.33 $\pm$ 0.00 & 54.1 & $1.4\times 10^{-9}$ & \textbf{139.1} & 15.58 \\ \bottomrule
+\end{tabular}}\end{table}
+
+\begin{table}[ht]\centering
+\caption{\textbf{Bidirectional $\Phi_0$ Prior Ablation ($64^2$) and Non-Convex Perforated L-Shaped Domain (Zero $\Phi_0$, 3 seeds; Max Comp./KKT on OOD-Hard).}}
+\scriptsize\resizebox{\textwidth}{!}{\begin{tabular}{llccccc}
+\toprule Study & Model & ID $u$ (\%) & 5$\times$ NH (\%) & OOD-Hard (\%) & $128^2$ Hard (\%) & Max Comp./KKT \\
+\midrule 64$^2$ $\Phi_0$ Abl. & FNO-2D + $u_{\mathrm{prior}}$ & 2.11 $\pm$ 0.01 & 49.08 $\pm$ 3.12 & 56.77 $\pm$ 1.93 & 58.93 $\pm$ 2.10 & $4.1\times 10^{3}$ \\
+ & ScaleNorm-FNO + $u_{\mathrm{prior}}$ & 2.67 $\pm$ 0.32 & 66.95 $\pm$ 7.75 & 27.75 $\pm$ 2.92 & 29.99 $\pm$ 3.14 & $4.0\times 10^{3}$ \\
+ & Schur-KKT (No-$\Phi_0$, BlackBox-IFT) & 1.06 $\pm$ 0.31 & 4.98 $\pm$ 1.81 & 3.44 $\pm$ 1.86 & 4.41 $\pm$ 1.04 & $4.8\times 10^{-9}$ \\
+ & Schur-KKT (No-$\Phi_0$, Phys-Guided) & 0.70 $\pm$ 0.02 & 2.56 $\pm$ 0.04 & 1.22 $\pm$ 0.01 & 2.43 $\pm$ 0.03 & $\mathbf{3.2}\times\mathbf{10}^{-11}$ \\
+ & Schur-KKT (Full+$\Phi_0$, BlackBox-IFT) & \textbf{0.43 $\pm$ 0.01} & \textbf{0.99 $\pm$ 0.02} & \textbf{0.82 $\pm$ 0.01} & \textbf{1.00 $\pm$ 0.01} & $9.5\times 10^{-11}$ \\
+\midrule
+L-Shape (No-$\Phi_0$) & FNO-2D & 2.02 $\pm$ 0.08 & 61.75 $\pm$ 5.15 & 37.17 $\pm$ 1.94 & -- & $6.5\times 10^{2}$ \\
+ & Transolver-2D (4.80M Matched) & 36.14 $\pm$ 0.42 & 174.60 $\pm$ 32.28 & 97.62 $\pm$ 9.13 & -- & $2.4\times 10^{2}$ \\
+ & CNO-2D (4.83M GroupNorm) & 1.85 $\pm$ 0.13 & 30.90 $\pm$ 8.93 & 12.77 $\pm$ 0.93 & -- & $1.7\times 10^{3}$ \\
+ & ScaleNorm-FNO & 8.12 $\pm$ 0.44 & 173.29 $\pm$ 8.08 & 93.34 $\pm$ 4.85 & -- & $1.4\times 10^{3}$ \\
+ & Soft-KKT-FNO & 4.17 $\pm$ 0.22 & 127.78 $\pm$ 21.23 & 70.34 $\pm$ 6.65 & -- & $3.1\times 10^{1}$ \\
+ & Schur-KKT (No-$\Phi_0$, BlackBox-IFT) & 1.18 $\pm$ 0.26 & \textbf{6.00 $\pm$ 0.10} & \textbf{10.86 $\pm$ 0.27} & -- & $9.9\times 10^{-11}$ \\
+ & Schur-KKT (No-$\Phi_0$, Phys-Guided) & \textbf{1.01 $\pm$ 0.07} & 9.07 $\pm$ 1.14 & 11.20 $\pm$ 0.76 & -- & $\mathbf{6.4}\times\mathbf{10}^{-12}$ \\
+\midrule
+L-Shape Certified & 2-Lvl Hybrid Exact (GPU) & $2.5\times 10^{-6}$ & $1.6\times 10^{-6}$ & $2.2\times 10^{-6}$ & -- & $5.2\times 10^{-8}$ \\ \bottomrule
+\end{tabular}}\end{table}
+
+\begin{table}[ht]\centering
+\caption{\textbf{Matched-140-Epoch Honest Black-Box ($u^*$-Only) Ablations (Native PDAS vs.\ SPD Mehrotra IPM), Single-Pass 2D Hybrid Comparison (Genuine Coarse-VI FMG-GMG vs.\ FCG-NO vs.\ 2-Lvl Neural-Schur), and Spectral Rank Sweep.}}
+\scriptsize\resizebox{\textwidth}{!}{\begin{tabular}{llccccc}
+\toprule Study & Variant / Solver & 5$\times$ NH (\%) & OOD-Hard (\%) & Act-F1 (\%) & Worst Comp./KKT & IPM Rate or PCG (ms) \\
+\midrule Black-Box Abl. & Full BB-IFT (Betti-SPD, +SPD IPM) & \textbf{0.92} & \textbf{0.64} & \textbf{88.8} & $1.0\times 10^{-10}$ & 78.0\% / 2.5\% IPM \\
+ & Full BB-IFT (Betti-SPD, PDAS only) & \textbf{0.92} & \textbf{0.64} & \textbf{88.8} & $9.8\times 10^{2}$ & 0.0\% / 0.0\% IPM \\
+ & No IFT (Naive Linear, +SPD IPM) & 2.56 & 17.02 & 27.3 & $\mathbf{9.6}\times\mathbf{10}^{-11}$ & 91.0\% / 5.0\% IPM \\
+ & Fixed Tiny Diag $s$ (+SPD IPM) & 2.73 & 2.52 & 15.3 & $1.0\times 10^{-10}$ & 100.0\% / 77.5\% IPM \\
+ & Non-SPD Asymmetric (Native LU-PDAS) & 0.97 & 0.71 & \textbf{88.8} & $9.2\times 10^{2}$ & SPD IPM inapplicable \\
+\midrule
+Obstacle $64^2$ Hybrid & GPU 4-Lvl Exact-Adjoint GMG (FMG-VI Warm) & -- & $\mathbf{2.5}\times\mathbf{10}^{-6}$ & -- & $3.5\times 10^{-8}$ & 344 (13.1\,ms) \\
+ & GPU 4-Lvl Exact-Adjoint GMG (Cold) & -- & $\mathbf{2.5}\times\mathbf{10}^{-6}$ & -- & $5.7\times 10^{-8}$ & 573 (22.1\,ms) \\
+ & GPU Jacobi-CG-PDAS & -- & $\mathbf{2.5}\times\mathbf{10}^{-6}$ & -- & $\mathbf{2.9}\times\mathbf{10}^{-8}$ & 3914 (30.1\,ms) \\
+ & FCG-NO (ICML 2024, Non-SPD FNO) & -- & $\mathbf{2.5}\times\mathbf{10}^{-6}$ & -- & $4.6\times 10^{-8}$ & 2641 (138.7\,ms) \\
+ & 2-Lvl Neural-Schur V-Cycle (Ours) & -- & $\mathbf{2.5}\times\mathbf{10}^{-6}$ & -- & $3.3\times 10^{-8}$ & \textbf{143 (9.0\,ms)} \\
+\midrule
+Obstacle $128^2$ Hybrid & GPU 5-Lvl Exact-Adjoint GMG (FMG-VI Warm) & -- & $\mathbf{2.6}\times\mathbf{10}^{-6}$ & -- & $8.5\times 10^{-8}$ & 815 (97.5\,ms) \\
+ & GPU 5-Lvl Exact-Adjoint GMG (Cold) & -- & $\mathbf{2.6}\times\mathbf{10}^{-6}$ & -- & $8.0\times 10^{-8}$ & 1204 (142.9\,ms) \\
+ & GPU Jacobi-CG-PDAS & -- & $\mathbf{2.6}\times\mathbf{10}^{-6}$ & -- & $\mathbf{4.2}\times\mathbf{10}^{-8}$ & 11033 (205.0\,ms) \\
+ & FCG-NO (ICML 2024, Non-SPD FNO) & -- & $1.5\times 10^{-5}$ & -- & $5.2\times 10^{-3}$ & 3360 (812.8\,ms) \\
+ & 2-Lvl Neural-Schur V-Cycle (Ours) & -- & $\mathbf{2.6}\times\mathbf{10}^{-6}$ & -- & $7.2\times 10^{-8}$ & \textbf{388 (74.7\,ms)} \\
+\midrule
+Rank Sweep & $r=16$ & -- & 3.41 & 70.4 & $\mathbf{9.0}\times\mathbf{10}^{-11}$ & 450.8 PCG \\
+ & $r=32$ & -- & 2.42 & 72.9 & $1.5\times 10^{-10}$ & 312.5 PCG \\
+ & $r=64$ & -- & 1.56 & 75.6 & $2.0\times 10^{-10}$ & 211.0 PCG \\
+ & $r=96$ & -- & 1.07 & 78.6 & $3.2\times 10^{-10}$ & 171.5 PCG \\
+ & $r=128$ & -- & 0.84 & 82.0 & $3.9\times 10^{-10}$ & 144.2 PCG \\
+ & $r=160$ & -- & \textbf{0.71} & \textbf{83.4} & $5.7\times 10^{-10}$ & \textbf{128.5 PCG} \\ \bottomrule
+\end{tabular}}\end{table}
+
+\begin{table}[ht]\centering
+\caption{\textbf{Three-Seed Black-Box ($u^*$-Only) Sample Efficiency on $64^2$ Obstacle VI (OOD-Hard Rel-$L_2(u)$ \%, 100-epoch sweep).} Bold marks strictly the single best value per row.}
+\scriptsize\begin{tabular}{ccccc}
+\toprule $N_{\mathrm{train}}$ & FNO-2D & ScaleNorm-FNO & BlackBox-IFT ($u^*$) & Phys-Guided \\
+\midrule 100 & 62.20 $\pm$ 3.27 & 64.18 $\pm$ 2.42 & 2.15 $\pm$ 0.06 & \textbf{1.71 $\pm$ 0.02} \\
+250 & 64.61 $\pm$ 1.93 & 56.21 $\pm$ 1.98 & 1.58 $\pm$ 0.06 & \textbf{1.14 $\pm$ 0.02} \\
+500 & 67.35 $\pm$ 3.38 & 29.02 $\pm$ 3.74 & 1.19 $\pm$ 0.03 & \textbf{0.96 $\pm$ 0.01} \\
+1000 & 75.98 $\pm$ 3.16 & 23.22 $\pm$ 1.60 & \textbf{0.68 $\pm$ 0.02} & 0.84 $\pm$ 0.00 \\ \bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[ht]\centering
+\caption{\textbf{Stratified Genuine Mixed Stick--Slip 2D ($49\times 25$) and 3D ($13\times 13\times 7$) Coulomb Frictional Contact (3 seeds, matched 140-epoch 2D / 120-epoch 3D training, Tier~1 strictly $u^*$-only BlackBox-IFT vs.\ Tier~2 dual-parity $(u^*+\lambda^*)$ \texttt{FNO}/\texttt{ScaleNorm-FNO}/\texttt{U-Net}/\texttt{3D-UNet} baselines) + Certified Hybrid vs.\ GPU Jacobi-CG Across All 4 Splits.} Hard $\lambda$ reports dual traction relative $L_2$ error (\%) where applicable. 3-State column reports Free/Stick/Slip Accuracy (Stick-F1 / Slip-F1) in percent for surrogates and GPU ms (PCG iters) for hybrid rows. $^{\S}$GPU Jacobi-CG-SOCCP hits the 55-iteration outer cap prior to the $10^{-9}$ SOCCP KKT cutoff and is excluded from bolding of error, runtime, and equilibrium columns.}
+\scriptsize\resizebox{\textwidth}{!}{\begin{tabular}{llccccccc}
+\toprule Dim / Split & Model & ID $\mathbf{u}$ (\%) & Unseen $\mu$ (\%) & Hard $\mathbf{u}$ (\%) & Hard $\lambda$ (\%) & 3-State (Stk/Slp F1) or GPU ms & Max SOCCP & FEM Eq (\%) \\
+\midrule 2D & U-Net & 8.83 $\pm$ 0.50 & 30.85 $\pm$ 2.57 & 47.28 $\pm$ 6.74 & 100.00 $\pm$ 0.00 & 42.6 (4.9/23.9) & $1.4\times 10^{-1}$ & 119.9 \\
+ & FNO-2D & 8.71 $\pm$ 0.47 & 29.17 $\pm$ 0.67 & 74.46 $\pm$ 6.55 & 100.00 $\pm$ 0.00 & 40.8 (2.2/23.1) & $1.6\times 10^{-1}$ & 115.0 \\
+ & ScaleNorm-FNO & 8.81 $\pm$ 0.30 & 30.08 $\pm$ 0.59 & 35.27 $\pm$ 3.48 & 100.00 $\pm$ 0.00 & 41.7 (5.6/26.5) & $1.1\times 10^{-1}$ & 124.0 \\
+ & Soft-KKT-FNO & 9.39 $\pm$ 0.35 & 31.15 $\pm$ 0.95 & 74.34 $\pm$ 6.59 & 102.86 $\pm$ 43.35 & 49.5 (9.0/38.6) & $3.9\times 10^{-1}$ & 112.1 \\
+ & U-Net (u*+lam*, Dual-Parity) & 10.48 $\pm$ 1.47 & 32.50 $\pm$ 2.78 & 47.45 $\pm$ 5.02 & 75.48 $\pm$ 25.65 & 47.1 (9.2/37.6) & $1.6\times 10^{-1}$ & 114.4 \\
+ & FNO-2D (u*+lam*, Dual-Parity) & 9.28 $\pm$ 0.28 & 31.74 $\pm$ 0.82 & 72.79 $\pm$ 8.04 & 108.46 $\pm$ 32.46 & 49.7 (9.6/38.6) & $3.8\times 10^{-1}$ & 112.2 \\
+ & ScaleNorm-FNO (u*+lam*, Dual-Parity) & 9.45 $\pm$ 0.61 & 28.83 $\pm$ 1.09 & 36.15 $\pm$ 0.48 & 266.28 $\pm$ 80.82 & 48.7 (11.4/38.8) & $1.7\times 10^{-1}$ & 119.2 \\
+ & Schur-KKT (BlackBox-IFT) & 2.27 $\pm$ 0.05 & 2.64 $\pm$ 0.03 & 15.91 $\pm$ 0.83 & 57.14 $\pm$ 1.02 & 84.2 (87.7/65.0) & $1.1\times 10^{-13}$ & 80.2 \\
+ & Schur-KKT (Op-Guided) & \textbf{1.57 $\pm$ 0.02} & \textbf{1.55 $\pm$ 0.05} & \textbf{5.88 $\pm$ 0.30} & \textbf{5.38 $\pm$ 0.26} & \textbf{97.9 (98.5/94.1)} & $\mathbf{8.0}\times\mathbf{10}^{-14}$ & \textbf{67.1} \\
+\midrule
+2D ID & 2D 2-Lvl Hybrid Exact (GPU) & -- & -- & $4.9\times 10^{-6}$ & $6.4\times 10^{-6}$ & 15.7\,ms (516 PCG) & $\mathbf{9.8}\times\mathbf{10}^{-11}$ & $9.0\times 10^{-12}$ \\
+2D ID & 2D GPU Jacobi-CG-SOCCP$^\S$ & -- & -- & 0.002 & 0.005 & 77.7\,ms (10112 PCG)$^\S$ & $7.2\times 10^{-6}$ & $1.1\times 10^{-11}$ \\
+\midrule
+2D 3$\times$ NH & 2D 2-Lvl Hybrid Exact (GPU) & -- & -- & $5.4\times 10^{-6}$ & $4.5\times 10^{-6}$ & 17.2\,ms (528 PCG) & $\mathbf{9.9}\times\mathbf{10}^{-11}$ & $1.6\times 10^{-11}$ \\
+2D 3$\times$ NH & 2D GPU Jacobi-CG-SOCCP$^\S$ & -- & -- & 0.015 & 0.014 & 78.3\,ms (10392 PCG)$^\S$ & $3.3\times 10^{-5}$ & $1.5\times 10^{-11}$ \\
+\midrule
+2D Unseen $\mu$ & 2D 2-Lvl Hybrid Exact (GPU) & -- & -- & $3.2\times 10^{-6}$ & $7.0\times 10^{-6}$ & 17.8\,ms (516 PCG) & $\mathbf{9.8}\times\mathbf{10}^{-11}$ & $6.9\times 10^{-12}$ \\
+2D Unseen $\mu$ & 2D GPU Jacobi-CG-SOCCP$^\S$ & -- & -- & 0.008 & 0.018 & 81.4\,ms (10636 PCG)$^\S$ & $1.5\times 10^{-5}$ & $2.1\times 10^{-11}$ \\
+\midrule
+2D OOD-Hard & 2D 2-Lvl Hybrid Exact (GPU) & -- & -- & $2.8\times 10^{-6}$ & $4.9\times 10^{-6}$ & 16.2\,ms (468 PCG) & $\mathbf{9.8}\times\mathbf{10}^{-11}$ & $5.1\times 10^{-12}$ \\
+2D OOD-Hard & 2D GPU Jacobi-CG-SOCCP$^\S$ & -- & -- & 0.015 & 0.019 & 76.6\,ms (10240 PCG)$^\S$ & $3.3\times 10^{-5}$ & $7.9\times 10^{-12}$ \\
+\midrule
+3D & 3D-UNet & 10.44 $\pm$ 0.28 & 35.81 $\pm$ 1.00 & 45.86 $\pm$ 2.32 & 100.00 $\pm$ 0.00 & 49.5 (0.2/5.7) & $1.9\times 10^{-1}$ & 99.6 \\
+ & FNO-3D & 11.99 $\pm$ 0.60 & 40.26 $\pm$ 3.68 & 519.74 $\pm$ 291.03 & 100.00 $\pm$ 0.00 & 47.0 (0.0/21.3) & $4.8\times 10^{0}$ & 105.7 \\
+ & ScaleNorm-FNO3D & 21.48 $\pm$ 4.52 & 54.02 $\pm$ 4.32 & 1483.66 $\pm$ 735.69 & 100.00 $\pm$ 0.00 & 47.2 (0.0/14.0) & $3.6\times 10^{0}$ & 105.2 \\
+ & Soft-KKT-FNO3D & 15.29 $\pm$ 0.32 & 45.81 $\pm$ 2.28 & 471.01 $\pm$ 291.42 & 1206.67 $\pm$ 369.80 & 41.4 (0.1/25.7) & $1.0\times 10^{1}$ & 113.1 \\
+ & 3D-UNet (u*+lam*, Dual-Parity) & 10.04 $\pm$ 0.13 & 36.04 $\pm$ 0.77 & 44.97 $\pm$ 2.27 & 51.34 $\pm$ 1.76 & 51.9 (1.5/20.5) & $2.8\times 10^{-1}$ & 93.2 \\
+ & FNO-3D (u*+lam*, Dual-Parity) & 15.32 $\pm$ 0.15 & 45.75 $\pm$ 1.78 & 458.74 $\pm$ 262.78 & 1296.57 $\pm$ 212.30 & 41.5 (0.1/25.3) & $9.8\times 10^{0}$ & 112.3 \\
+ & ScaleNorm-FNO3D (u*+lam*, Dual-Parity) & 18.28 $\pm$ 2.04 & 54.51 $\pm$ 2.94 & 1279.39 $\pm$ 880.32 & 272.08 $\pm$ 152.61 & 46.9 (0.0/21.5) & $5.2\times 10^{0}$ & 110.2 \\
+ & 3D Schur-KKT (BlackBox-IFT) & 5.01 $\pm$ 0.01 & 6.43 $\pm$ 0.09 & 22.66 $\pm$ 1.01 & 80.77 $\pm$ 1.67 & 78.0 (78.0/37.9) & $\mathbf{9.7}\times\mathbf{10}^{-13}$ & 87.3 \\
+ & 3D Schur-KKT (Op-Guided) & \textbf{4.29 $\pm$ 0.20} & \textbf{4.49 $\pm$ 0.17} & \textbf{12.94 $\pm$ 0.25} & \textbf{5.01 $\pm$ 0.09} & \textbf{97.4 (97.8/89.4)} & $1.0\times 10^{-12}$ & \textbf{55.1} \\
+\midrule
+3D ID & 3D 2-Lvl Hybrid Exact (GPU) & -- & -- & $3.6\times 10^{-6}$ & $3.8\times 10^{-6}$ & 60.0\,ms (252 PCG) & $\mathbf{9.8}\times\mathbf{10}^{-11}$ & $2.1\times 10^{-12}$ \\
+3D ID & 3D GPU Jacobi-CG-SOCCP$^\S$ & -- & -- & $4.0\times 10^{-6}$ & $4.0\times 10^{-6}$ & 79.0\,ms (2640 PCG)$^\S$ & $5.6\times 10^{-9}$ & $1.6\times 10^{-11}$ \\
+\midrule
+3D 3$\times$ NH & 3D 2-Lvl Hybrid Exact (GPU) & -- & -- & $3.8\times 10^{-6}$ & $3.7\times 10^{-6}$ & 76.9\,ms (276 PCG) & $\mathbf{9.8}\times\mathbf{10}^{-11}$ & $4.7\times 10^{-12}$ \\
+3D 3$\times$ NH & 3D GPU Jacobi-CG-SOCCP$^\S$ & -- & -- & $3.3\times 10^{-5}$ & $1.6\times 10^{-5}$ & 83.6\,ms (2812 PCG)$^\S$ & $3.2\times 10^{-7}$ & $1.1\times 10^{-11}$ \\
+\midrule
+3D Unseen $\mu$ & 3D 2-Lvl Hybrid Exact (GPU) & -- & -- & $3.3\times 10^{-6}$ & $3.7\times 10^{-6}$ & 57.1\,ms (204 PCG) & $\mathbf{9.3}\times\mathbf{10}^{-11}$ & $2.1\times 10^{-12}$ \\
+3D Unseen $\mu$ & 3D GPU Jacobi-CG-SOCCP$^\S$ & -- & -- & $4.8\times 10^{-6}$ & $4.7\times 10^{-6}$ & 79.9\,ms (2880 PCG)$^\S$ & $2.2\times 10^{-8}$ & $3.8\times 10^{-12}$ \\
+\midrule
+3D OOD-Hard & 3D 2-Lvl Hybrid Exact (GPU) & -- & -- & $2.8\times 10^{-6}$ & $3.7\times 10^{-6}$ & 71.8\,ms (220 PCG) & $\mathbf{9.7}\times\mathbf{10}^{-11}$ & $1.4\times 10^{-12}$ \\
+3D OOD-Hard & 3D GPU Jacobi-CG-SOCCP$^\S$ & -- & -- & $3.1\times 10^{-5}$ & $1.9\times 10^{-5}$ & 83.8\,ms (2664 PCG)$^\S$ & $7.1\times 10^{-7}$ & $4.2\times 10^{-12}$ \\ \bottomrule
+\end{tabular}}\end{table}
+
+\begin{table}[ht]\centering
+\caption{\textbf{Finite-Strain Compressible Neo-Hookean Hyperelasticity + Coulomb Friction (3 seeds; fair capacity-matched GroupNorm CNO \& float32-warmup Transolver; Full 100/100 Symmetric Hybrid vs.\ GPU Direct Cholesky-Schur \& GPU Jacobi-Newton under Strict $10^{-9}$ SOCCP Tolerance) and Four-Grid $\mathcal{O}(N^2)$ Schur-Complement VRAM Scaling.} \texttt{Linear-Elastic FEM Ref} is an analytical small-strain baseline excluded from surrogate bolding. Across all four splits (ID / 30\% Deep / Unseen $\mu$ / OOD-Hard), 2-Lvl Tangent Hybrid achieves 100\% / 100\% / 100\% / 100\% vs.\ symmetric GPU Jacobi-Newton 100\% / 84\% / 100\% / 59\%, while exact GPU Direct Cholesky-Schur reaches 99\% in 228.6\,ms on OOD-Hard ($10^{-9}$ cutoff). Bottom rows report float64 RTX~5090 peak net allocation delta ($\Delta$VRAM) and per-sample time from $33\times 17$ to $97\times 49$.}
+\scriptsize\resizebox{\textwidth}{!}{\begin{tabular}{lccccccc}
+\toprule Model & ID $\mathbf{u}$ (\%) & Deep 30\% Strain & Unseen $\mu$ & Hard $\mathbf{u}$ (\%) & Max SOCCP & PK Bulk Eq (\%) & GPU ms \\
+\midrule Linear-Elastic FEM Ref & 10.89 $\pm$ 0.00 & 16.65 $\pm$ 0.00 & 9.73 $\pm$ 0.00 & 12.98 $\pm$ 0.00 & $<10^{-15}$ & 94.6 & -- \\
+FNO-2D & 19.60 $\pm$ 2.46 & 33.97 $\pm$ 9.44 & 27.80 $\pm$ 1.72 & 45.90 $\pm$ 5.47 & $1.1\times 10^{-1}$ & 99.3 & \textbf{0.01} \\
+Transolver-2D (5.93M Matched) & 22.08 $\pm$ 2.51 & 28.00 $\pm$ 0.62 & 30.59 $\pm$ 4.09 & 36.18 $\pm$ 2.38 & $5.3\times 10^{-2}$ & 101.0 & 0.22 \\
+CNO-2D (5.93M GroupNorm) & 9.31 $\pm$ 0.35 & 15.43 $\pm$ 4.33 & 13.25 $\pm$ 0.83 & 19.72 $\pm$ 0.31 & $3.2\times 10^{-2}$ & 97.9 & 0.33 \\
+ScaleNorm-FNO & 10.25 $\pm$ 0.25 & 13.06 $\pm$ 0.10 & 17.72 $\pm$ 1.10 & 25.74 $\pm$ 1.85 & $5.5\times 10^{-2}$ & 98.5 & \textbf{0.01} \\
+Soft-KKT-FNO & 19.35 $\pm$ 3.62 & 35.50 $\pm$ 8.17 & 26.58 $\pm$ 0.77 & 45.14 $\pm$ 7.53 & $1.2\times 10^{-1}$ & 96.4 & 0.02 \\
+FNO-2D (u*+lam*, Dual-Parity) & 19.63 $\pm$ 0.60 & 40.01 $\pm$ 2.17 & 30.29 $\pm$ 0.63 & 50.30 $\pm$ 1.63 & $1.2\times 10^{-1}$ & 110.5 & \textbf{0.01} \\
+ScaleNorm-FNO (u*+lam*, Dual-Parity) & 12.67 $\pm$ 0.56 & 14.73 $\pm$ 1.18 & 20.36 $\pm$ 0.38 & 26.38 $\pm$ 0.45 & $6.5\times 10^{-2}$ & 100.3 & \textbf{0.01} \\
+CNO-2D (5.93M GroupNorm, Dual-Parity) & 11.53 $\pm$ 0.62 & 18.01 $\pm$ 3.16 & 17.40 $\pm$ 0.98 & 20.05 $\pm$ 0.18 & $6.5\times 10^{-2}$ & 91.9 & 0.34 \\
+Linear Schur-KKT (No-State) & 3.97 $\pm$ 0.08 & 8.61 $\pm$ 0.01 & 4.73 $\pm$ 0.02 & 7.68 $\pm$ 0.13 & $1.7\times 10^{-8}$ & 73.0 & 0.09 \\
+Linear Schur-KKT (5.96M Matched) & 3.88 $\pm$ 0.01 & 8.55 $\pm$ 0.04 & 4.64 $\pm$ 0.06 & 7.68 $\pm$ 0.02 & $2.0\times 10^{-8}$ & \textbf{70.7} & 0.08 \\
+Tangent-Schur-KKT-NO (Ours) & \textbf{1.79 $\pm$ 0.05} & \textbf{4.02 $\pm$ 0.19} & \textbf{2.21 $\pm$ 0.06} & \textbf{5.69 $\pm$ 0.11} & $\mathbf{1.6}\times\mathbf{10}^{-8}$ & 72.2 & 0.32 \\
+\midrule
+GPU Jacobi-Newton-SOCCP (Symmetric, 100/100) [59\% conv.] & $5.3\times 10^{-6}$ & 7.29 & $5.4\times 10^{-6}$ & 32.8 & $8.3\times 10^{-1}$ & 46.2 & 681.1 \\
+GPU Batched Direct Cholesky-Schur (Exact, 100/100) [99\% conv.] & $8.1\times 10^{-6}$ & 0.068 & $7.1\times 10^{-6}$ & 0.14 & $4.1\times 10^{-3}$ & 0.45 & 228.6 \\
+2-Lvl Tangent Hybrid Exact (GPU, 100/100) [100\% conv.] & $4.2\times 10^{-6}$ & $3.3\times 10^{-6}$ & $4.0\times 10^{-6}$ & $3.4\times 10^{-6}$ & $9.9\times 10^{-10}$ & $1.2\times 10^{-11}$ & 117.6 \\
+\midrule
+33x17 ($N=1122$, $B=4$): 2-Lvl Matrix-Free & -- & -- & -- & \textbf{42.8\,MB VRAM} & $7.1\times 10^{-10}$ & $2.8\times 10^{-11}$ & 198.9 \\
+33x17 ($N=1122$, $B=4$): GPU Direct Chol. & -- & -- & -- & 170.2\,MB VRAM & $\mathbf{5.1}\times\mathbf{10}^{-10}$ & $\mathbf{6.5}\times\mathbf{10}^{-13}$ & \textbf{169.2} \\
+\midrule
+49x25 ($N=2450$, $B=4$): 2-Lvl Matrix-Free & -- & -- & -- & \textbf{50.3\,MB VRAM} & $\mathbf{7.2}\times\mathbf{10}^{-10}$ & $9.6\times 10^{-10}$ & 400.6 \\
+49x25 ($N=2450$, $B=4$): GPU Direct Chol. & -- & -- & -- & 803.3\,MB VRAM & $8.3\times 10^{-10}$ & $\mathbf{1.2}\times\mathbf{10}^{-12}$ & \textbf{319.4} \\
+\midrule
+65x33 ($N=4290$, $B=4$): 2-Lvl Matrix-Free & -- & -- & -- & \textbf{62.8\,MB VRAM} & $8.2\times 10^{-10}$ & $5.0\times 10^{-11}$ & \textbf{722.8} \\
+65x33 ($N=4290$, $B=4$): GPU Direct Chol. & -- & -- & -- & 2434.7\,MB VRAM & $\mathbf{4.4}\times\mathbf{10}^{-10}$ & $\mathbf{1.7}\times\mathbf{10}^{-12}$ & 793.1 \\
+\midrule
+97x49 ($N=9506$, $B=1$): 2-Lvl Matrix-Free & -- & -- & -- & \textbf{50.3\,MB VRAM} & $1.0\times 10^{-9}$ & $6.6\times 10^{-11}$ & 10556.0 \\
+97x49 ($N=9506$, $B=1$): GPU Direct Chol. & -- & -- & -- & 3512.0\,MB VRAM & $\mathbf{8.2}\times\mathbf{10}^{-10}$ & $\mathbf{2.6}\times\mathbf{10}^{-12}$ & \textbf{4335.4} \\ \bottomrule
+\end{tabular}}\end{table}
+
+\begin{table}[ht]\centering
+\caption{\textbf{Hydrodynamic Reynolds Cavitation ($64\times 64$, $n=200$, 3 seeds) + Certified Exact GPU Solvers.} The middle block shows cross-split references ($^{*}$separate-run OOD-Tex times not directly bolded); the bottom block reports the strictly single-pass matched four-solver OOD-Tex benchmark ($n=50$, matching Table~1B and Fig.~4c).}
+\scriptsize\resizebox{\textwidth}{!}{\begin{tabular}{lccccccc}
+\toprule Model & ID $p$ (\%) & 3$\times$ Speed & Extr.\ Ecc. & OOD-Tex $p$ & Max Comp./KKT & True PDE (\%) & GPU ms \\
+\midrule DeepONet & 1.68 $\pm$ 0.04 & 48.41 $\pm$ 6.44 & 7.75 $\pm$ 0.31 & 11.70 $\pm$ 0.53 & $1.1\times 10^{2}$ & 137.0 & \textbf{0.02} \\
+U-Net & 1.31 $\pm$ 0.30 & 46.74 $\pm$ 2.25 & 5.46 $\pm$ 0.29 & 8.63 $\pm$ 1.37 & $4.3\times 10^{2}$ & 175.9 & 0.07 \\
+FNO-2D & 0.23 $\pm$ 0.00 & 42.16 $\pm$ 3.95 & 2.74 $\pm$ 0.10 & 29.65 $\pm$ 5.42 & $2.3\times 10^{3}$ & 804.0 & 0.04 \\
+U-NO & 0.19 $\pm$ 0.01 & 32.13 $\pm$ 1.93 & 1.95 $\pm$ 0.22 & 22.16 $\pm$ 3.21 & $1.5\times 10^{3}$ & 721.0 & 0.06 \\
+ScaleNorm-FNO & 0.51 $\pm$ 0.01 & 0.56 $\pm$ 0.02 & 1.84 $\pm$ 0.16 & 15.60 $\pm$ 0.71 & $5.4\times 10^{2}$ & 445.3 & 0.05 \\
+PostHoc-ReLU-FNO & 0.21 $\pm$ 0.00 & 42.16 $\pm$ 3.95 & 2.73 $\pm$ 0.10 & 29.63 $\pm$ 5.42 & $2.3\times 10^{3}$ & 747.0 & 0.04 \\
+Soft-KKT-FNO & 0.24 $\pm$ 0.03 & 35.55 $\pm$ 5.81 & 3.70 $\pm$ 0.79 & 10.27 $\pm$ 1.90 & $3.8\times 10^{-1}$ & 276.8 & 0.04 \\
+FNO-2D (p*+lam*+PDE, Dual-Parity) & 0.27 $\pm$ 0.02 & 28.39 $\pm$ 0.93 & 4.00 $\pm$ 0.35 & 10.82 $\pm$ 1.15 & $3.2\times 10^{-1}$ & 406.2 & 0.04 \\
+ScaleNorm-FNO (p*+lam*+PDE, Dual-Parity) & 0.67 $\pm$ 0.06 & 0.69 $\pm$ 0.09 & 3.37 $\pm$ 0.89 & 11.39 $\pm$ 1.40 & $5.3\times 10^{-1}$ & 443.2 & 0.04 \\
+U-Net (p*+lam*+PDE, Dual-Parity) & 1.10 $\pm$ 0.11 & 47.24 $\pm$ 4.73 & 6.34 $\pm$ 1.23 & 7.98 $\pm$ 1.18 & $2.7\times 10^{-1}$ & \textbf{118.5} & 0.07 \\
+Schur-KKT-NO (BlackBox-IFT) & \textbf{0.11 $\pm$ 0.01} & \textbf{0.12 $\pm$ 0.01} & 1.22 $\pm$ 0.07 & 10.78 $\pm$ 0.61 & $5.3\times 10^{-11}$ & 354.3 & 1.77 \\
+Schur-KKT-NO (Phys-Guided) & 0.18 $\pm$ 0.00 & 0.19 $\pm$ 0.00 & \textbf{1.10 $\pm$ 0.08} & \textbf{7.32 $\pm$ 0.46} & $\mathbf{1.8}\times\mathbf{10}^{-11}$ & 124.4 & 1.25 \\
+\midrule
+2-Lvl Neural-Schur Hybrid (3-seed, $n=200$) & $\mathbf{2.5}\times\mathbf{10}^{-6}$ & $\mathbf{2.5}\times\mathbf{10}^{-6}$ & $\mathbf{2.5}\times\mathbf{10}^{-6}$ & $2.6\times 10^{-6}$ & $5.5\times 10^{-8}$ & $7.2\times 10^{-9}$ & 10.19$^*$ \\
+GPU Jacobi-CG-PDAS (cross-split ref.) & $\mathbf{2.5}\times\mathbf{10}^{-6}$ & $\mathbf{2.5}\times\mathbf{10}^{-6}$ & $\mathbf{2.5}\times\mathbf{10}^{-6}$ & $2.6\times 10^{-6}$ & $9.0\times 10^{-9}$ & $1.8\times 10^{-10}$ & 13.95$^*$ \\
+\midrule
+2-Lvl Neural-Schur V-Cycle (Single-Pass, $n=50$) & -- & -- & -- & $\mathbf{2.7}\times\mathbf{10}^{-6}$ & $5.9\times 10^{-8}$ & $7.2\times 10^{-9}$ & \textbf{9.84} \\
+GPU 4-Lvl Exact-Adjoint GMG (FMG-VI, $8\times 8$) & -- & -- & -- & $\mathbf{2.7}\times\mathbf{10}^{-6}$ & $\mathbf{7.6}\times\mathbf{10}^{-9}$ & $1.9\times 10^{-10}$ & 10.87 \\
+GPU 4-Lvl Exact-Adjoint GMG (Cold, $8\times 8$) & -- & -- & -- & $\mathbf{2.7}\times\mathbf{10}^{-6}$ & $1.1\times 10^{-8}$ & $\mathbf{1.5}\times\mathbf{10}^{-10}$ & 15.99 \\
+GPU Jacobi-CG-PDAS (Single-Pass, $n=50$) & -- & -- & -- & $\mathbf{2.7}\times\mathbf{10}^{-6}$ & $2.1\times 10^{-8}$ & $9.2\times 10^{-9}$ & 21.05 \\ \bottomrule
+\end{tabular}}\end{table}
+
+\begin{table}[ht]\centering
+\caption{\textbf{Single-Pass 3D Elastic Contact Scaling Ladder (3.5k $\to$ 1,383,123 DOFs, Strict $\le 2\times$ Coarsening, $n=15$ at 418k \& 1.38M, Pre-Built Mesh Templates Outside Timing), 126k Ersatz Soft-Material Cavity ($E_{\mathrm{void}}=10^{-3}$, $n=5$), and 100:1 High-Contrast 180k Composite ($n=10$) vs.\ Nested FMG-GMG ($7\times 7\times 4$ Coarse Cholesky + Intermediate V-Cycle PDAS Smoothing).} Bold inside the composite PDAS / PCG (/st) column marks strictly the lowest total PCG mean per grid.}
+\scriptsize\resizebox{\textwidth}{!}{\begin{tabular}{lllcccc}
+\toprule Grid & DOFs ($n$) & Certified GPU Solver ($<10^{-10}$) & PDAS / PCG ($\pm$ s.d., /st) & True 3D Eq (\%) & True KKT & GPU ms (mean $\pm$ s.d.) \\
+\midrule 3.5k (13$\times$13$\times$7) & 3,549 ($n=10$) & GPU 3D Multilevel Neural-Schur V-Cycle (Ours) & 4.1 / 114.4$\pm$4.5 (28.0/st) & $6.8\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 199.6 $\pm$ 7.6 \\
+ &  & GPU 3D Nested FMG-GMG (Coarse Chol + V-Cycle) & 3.2 / \textbf{64.3$\pm$5.2} (20.2/st) & $\mathbf{6.0}\times\mathbf{10}^{-9}$ & $<\mathbf{10}^{-15}$ & 134.4 $\pm$ 10.2 \\
+ &  & GPU 3D Opt Classical GMG (FMG-Warm, Chol) & 3.2 / \textbf{64.3$\pm$5.2} (20.2/st) & $\mathbf{6.0}\times\mathbf{10}^{-9}$ & $<\mathbf{10}^{-15}$ & \textbf{132.7 $\pm$ 10.6} \\
+ &  & GPU 3D Opt Classical GMG (Cold, Exact Chol) & 4.1 / 84.5$\pm$3.4 (20.7/st) & $6.1\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 161.9 $\pm$ 6.5 \\
+ &  & GPU 3D Single-Jump 2-Lvl Neural-Schur (Abl.) & 4.1 / 114.4$\pm$4.5 (28.0/st) & $6.8\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 199.3 $\pm$ 7.9 \\
+ &  & GPU 3D Jacobi-CG-PDAS & 4.1 / 525.2$\pm$22.2 (128.4/st) & $9.3\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 247.9 $\pm$ 10.3 \\
+\midrule
+24k (25$\times$25$\times$13) & 24,375 ($n=10$) & GPU 3D Multilevel Neural-Schur V-Cycle (Ours) & 3.1 / 84.6$\pm$5.8 (27.4/st) & $7.0\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & \textbf{246.2 $\pm$ 15.7} \\
+ &  & GPU 3D Nested FMG-GMG (Coarse Chol + V-Cycle) & 3.0 / \textbf{73.3$\pm$1.3} (24.4/st) & $7.5\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 284.7 $\pm$ 32.1 \\
+ &  & GPU 3D Opt Classical GMG (FMG-Warm, Chol) & 3.1 / 74.8$\pm$5.8 (24.2/st) & $\mathbf{6.1}\times\mathbf{10}^{-9}$ & $<\mathbf{10}^{-15}$ & 252.2 $\pm$ 23.8 \\
+ &  & GPU 3D Opt Classical GMG (Cold, Exact Chol) & 5.0 / 117.1$\pm$1.7 (23.4/st) & $6.3\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 346.9 $\pm$ 6.1 \\
+ &  & GPU 3D Single-Jump 2-Lvl Neural-Schur (Abl.) & 3.1 / 84.6$\pm$5.8 (27.4/st) & $7.0\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 249.9 $\pm$ 15.9 \\
+ &  & GPU 3D Jacobi-CG-PDAS & 5.0 / 1202.7$\pm$26.8 (240.5/st) & $9.4\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 554.5 $\pm$ 21.8 \\
+\midrule
+126k (41$\times$41$\times$25) & 126,075 ($n=10$) & GPU 3D Multilevel Neural-Schur V-Cycle (Ours) & 3.5 / 95.5$\pm$10.3 (27.4/st) & $\mathbf{7.0}\times\mathbf{10}^{-9}$ & $<\mathbf{10}^{-15}$ & 400.8 $\pm$ 39.6 \\
+ &  & GPU 3D Nested FMG-GMG (Coarse Chol + V-Cycle) & 3.4 / \textbf{93.5$\pm$9.0} (27.7/st) & $7.5\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 468.9 $\pm$ 35.7 \\
+ &  & GPU 3D Opt Classical GMG (FMG-Warm, Chol) & 3.9 / 104.7$\pm$6.1 (26.9/st) & $7.2\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 448.6 $\pm$ 27.9 \\
+ &  & GPU 3D Opt Classical GMG (Cold, Exact Chol) & 5.5 / 152.2$\pm$10.1 (27.7/st) & $7.6\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 656.9 $\pm$ 42.2 \\
+ &  & GPU 3D Single-Jump 2-Lvl Neural-Schur (Abl.) & 3.4 / 133.3$\pm$12.7 (39.5/st) & $7.7\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & \textbf{394.2 $\pm$ 37.9} \\
+ &  & GPU 3D Jacobi-CG-PDAS & 6.4 / 1521.4$\pm$63.6 (238.4/st) & $9.8\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 738.2 $\pm$ 31.7 \\
+\midrule
+126k Soft-Cav. (41$\times$41$\times$25) & 126,075 ($n=5$) & GPU 3D Multilevel Neural-Schur V-Cycle (Ours) & 3.8 / 105.0$\pm$9.5 (27.7/st) & $7.5\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 443.4 $\pm$ 17.6 \\
+ &  & GPU 3D Nested FMG-GMG (Coarse Chol + V-Cycle) & 3.6 / \textbf{98.8$\pm$9.1} (27.7/st) & $6.7\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 470.2 $\pm$ 37.9 \\
+ &  & GPU 3D Opt Classical GMG (FMG-Warm, Chol) & 4.0 / 109.8$\pm$1.5 (27.4/st) & $7.0\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 445.1 $\pm$ 5.2 \\
+ &  & GPU 3D Opt Classical GMG (Cold, Exact Chol) & 5.8 / 164.2$\pm$8.0 (28.4/st) & $\mathbf{6.5}\times\mathbf{10}^{-9}$ & $<\mathbf{10}^{-15}$ & 656.1 $\pm$ 37.2 \\
+ &  & GPU 3D Single-Jump 2-Lvl Neural-Schur (Abl.) & 3.4 / 135.0$\pm$14.4 (40.0/st) & $7.3\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & \textbf{380.1 $\pm$ 34.5} \\
+\midrule
+180k (49$\times$49$\times$25) & 180,075 ($n=10$) & GPU 3D Multilevel Neural-Schur V-Cycle (Ours) & 4.0 / 106.5$\pm$7.3 (26.8/st) & $7.3\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & \textbf{444.9 $\pm$ 30.8} \\
+ &  & GPU 3D Nested FMG-GMG (Coarse Chol + V-Cycle) & 4.0 / \textbf{100.4$\pm$1.5} (25.1/st) & $6.4\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 534.0 $\pm$ 56.2 \\
+ &  & GPU 3D Opt Classical GMG (FMG-Warm, Chol) & 4.2 / 107.9$\pm$5.8 (25.8/st) & $\mathbf{5.9}\times\mathbf{10}^{-9}$ & $<\mathbf{10}^{-15}$ & 452.5 $\pm$ 23.5 \\
+ &  & GPU 3D Opt Classical GMG (Cold, Exact Chol) & 6.1 / 160.6$\pm$3.2 (26.4/st) & $7.3\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 687.0 $\pm$ 30.4 \\
+ &  & GPU 3D Single-Jump 2-Lvl Neural-Schur (Abl.) & 4.0 / 161.8$\pm$11.2 (40.7/st) & $7.8\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 589.5 $\pm$ 104.6 \\
+ &  & GPU 3D Jacobi-CG-PDAS & 7.0 / 1678.6$\pm$27.2 (239.8/st) & $9.7\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 867.8 $\pm$ 110.8 \\
+\midrule
+418k (65$\times$65$\times$33) & 418,275 ($n=15$) & GPU 3D Multilevel Neural-Schur V-Cycle (Ours) & 4.0 / 104.6$\pm$1.9 (26.1/st) & $\mathbf{6.2}\times\mathbf{10}^{-9}$ & $<\mathbf{10}^{-15}$ & \textbf{549.2 $\pm$ 10.2} \\
+ &  & GPU 3D Nested FMG-GMG (Coarse Chol + V-Cycle) & 4.0 / \textbf{101.8$\pm$2.2} (25.4/st) & $6.6\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 677.8 $\pm$ 41.8 \\
+ &  & GPU 3D Opt Classical GMG (FMG-Warm, Chol) & 4.2 / 111.9$\pm$8.0 (26.7/st) & $7.1\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 609.6 $\pm$ 41.2 \\
+ &  & GPU 3D Opt Classical GMG (Cold, Exact Chol) & 6.4 / 177.0$\pm$9.5 (27.7/st) & $6.7\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 929.6 $\pm$ 49.6 \\
+ &  & GPU 3D Single-Jump 2-Lvl Neural-Schur (Abl.) & 4.0 / 206.7$\pm$4.9 (51.7/st) & $8.2\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 585.0 $\pm$ 13.2 \\
+ &  & GPU 3D Jacobi-CG-PDAS & 7.7 / 1878.5$\pm$58.1 (243.5/st) & $9.6\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 926.4 $\pm$ 30.4 \\
+\midrule
+1.38M (97$\times$97$\times$49) & 1,383,123 ($n=15$) & GPU 3D Multilevel Neural-Schur V-Cycle (Ours) & 4.5 / 127.8$\pm$8.0 (28.8/st) & $7.8\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & \textbf{975.2 $\pm$ 62.2} \\
+ &  & GPU 3D Nested FMG-GMG (Coarse Chol + V-Cycle) & 4.0 / \textbf{111.5$\pm$2.2} (27.9/st) & $\mathbf{7.0}\times\mathbf{10}^{-9}$ & $<\mathbf{10}^{-15}$ & 986.5 $\pm$ 16.7 \\
+ &  & GPU 3D Opt Classical GMG (FMG-Warm, Chol) & 4.9 / 144.2$\pm$5.9 (29.3/st) & $8.0\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 1107.6 $\pm$ 47.0 \\
+ &  & GPU 3D Opt Classical GMG (Cold, Exact Chol) & 7.1 / 210.5$\pm$5.4 (29.8/st) & $7.5\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 1595.6 $\pm$ 48.4 \\
+ &  & GPU 3D Single-Jump 2-Lvl Neural-Schur (Abl.) & 4.5 / 373.5$\pm$21.2 (84.2/st) & $9.0\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 1896.6 $\pm$ 129.1 \\
+\midrule
+180k-100:1 (49$\times$49$\times$25) & 180,075 ($n=10$) & GPU 3D Multilevel Neural-Schur V-Cycle (Ours) & 5.0 / 398.4$\pm$13.9 (79.7/st) & $9.0\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 1529.8 $\pm$ 54.8 \\
+ &  & GPU 3D Nested FMG-GMG (Coarse Chol + V-Cycle) & 4.0 / \textbf{210.0$\pm$18.8} (52.5/st) & $8.1\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & \textbf{890.5 $\pm$ 77.1} \\
+ &  & GPU 3D Opt Classical GMG (FMG-Warm, Chol) & 5.4 / 305.2$\pm$32.2 (56.6/st) & $8.2\times 10^{-9}$ & $<\mathbf{10}^{-15}$ & 1201.4 $\pm$ 132.0 \\
+ &  & GPU 3D Opt Classical GMG (Cold, Exact Chol) & 6.0 / 332.2$\pm$25.2 (55.4/st) & $\mathbf{7.9}\times\mathbf{10}^{-9}$ & $<\mathbf{10}^{-15}$ & 1307.7 $\pm$ 108.0 \\ \bottomrule
+\end{tabular}}\end{table}
+
+\clearpage
+\renewcommand{\thetable}{S10a}
+\begin{table}[ht]\centering
+\caption{\textbf{Strict Two-Sided Paired Wilcoxon Signed-Rank Audit (Global Holm--Bonferroni Across All 112 Tests) — Part A: Obstacle VI, Perforated L-Shape, Mixed 2D/3D Friction, Die Optimization, 3D Cooled Dovetail Crown Optimization, and Reynolds Cavitation.} Positive rank-biserial $r_{\mathrm{rb}}$ favors \texttt{Schur-KKT-NO}; the Favored column is strictly gated on $p_{\mathrm{Holm}}<0.05$. $^{*}$\texttt{Schur-KKT (rank)} denotes a significant paired signed-rank advantage ($r_{\mathrm{rb}}=+0.744$) despite a slightly lower unpaired sample median for \texttt{Soft-KKT-FNO} (7.13\% vs.\ 7.39\%) caused by heavy right-tail outliers.}
+\scriptsize\resizebox{\textwidth}{!}{\begin{tabular}{lllccccccc}
+\toprule Suite / Regime & Competing Baseline & Schur-KKT Variant & $n$ & Base Med & Ours Med & Favored & $r_{\mathrm{rb}}$ & $p_{\mathrm{2-sided}}$ & $p_{\mathrm{Holm}}$ \\
+\midrule Obstacle VI $64^2$ ($5\times$ Non-Homog.) & DeepONet & Schur-KKT (BlackBox-IFT) & 200 & 27.28 & 0.82 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ ($5\times$ Non-Homog.) & U-Net & Schur-KKT (BlackBox-IFT) & 200 & 22.68 & 0.82 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ ($5\times$ Non-Homog.) & FNO-2D & Schur-KKT (BlackBox-IFT) & 200 & 20.25 & 0.82 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ ($5\times$ Non-Homog.) & U-NO & Schur-KKT (BlackBox-IFT) & 200 & 11.40 & 0.82 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ ($5\times$ Non-Homog.) & ScaleNorm-FNO & Schur-KKT (BlackBox-IFT) & 200 & 33.16 & 0.82 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ ($5\times$ Non-Homog.) & PostHoc-ReLU-FNO & Schur-KKT (BlackBox-IFT) & 200 & 4.23 & 0.82 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ ($5\times$ Non-Homog.) & Soft-KKT-FNO & Schur-KKT (BlackBox-IFT) & 200 & 13.57 & 0.82 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ ($5\times$ Non-Homog.) & Transolver-2D (4.80M Matched) & Schur-KKT (BlackBox-IFT) & 200 & 242.53 & 0.82 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ ($5\times$ Non-Homog.) & CNO-2D (4.83M GroupNorm) & Schur-KKT (BlackBox-IFT) & 200 & 49.15 & 0.82 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ ($5\times$ Non-Homog.) & Schur-KKT (BlackBox-IFT) & Schur-KKT (Phys-Guided) & 200 & 0.82 & 1.22 & \textit{Baseline} & -0.944 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ (OOD-Hard) & DeepONet & Schur-KKT (BlackBox-IFT) & 200 & 52.31 & 0.55 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ (OOD-Hard) & U-Net & Schur-KKT (BlackBox-IFT) & 200 & 47.09 & 0.55 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ (OOD-Hard) & FNO-2D & Schur-KKT (BlackBox-IFT) & 200 & 66.19 & 0.55 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ (OOD-Hard) & U-NO & Schur-KKT (BlackBox-IFT) & 200 & 60.13 & 0.55 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ (OOD-Hard) & ScaleNorm-FNO & Schur-KKT (BlackBox-IFT) & 200 & 24.94 & 0.55 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ (OOD-Hard) & PostHoc-ReLU-FNO & Schur-KKT (BlackBox-IFT) & 200 & 66.19 & 0.55 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ (OOD-Hard) & Soft-KKT-FNO & Schur-KKT (BlackBox-IFT) & 200 & 49.84 & 0.55 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ (OOD-Hard) & Transolver-2D (4.80M Matched) & Schur-KKT (BlackBox-IFT) & 200 & 105.82 & 0.55 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ (OOD-Hard) & CNO-2D (4.83M GroupNorm) & Schur-KKT (BlackBox-IFT) & 200 & 69.92 & 0.55 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Obstacle VI $64^2$ (OOD-Hard) & Schur-KKT (BlackBox-IFT) & Schur-KKT (Phys-Guided) & 200 & 0.55 & 0.72 & \textit{Baseline} & -0.777 & $<10^{-12}$ & $<10^{-12}$ \\
+Perforated L-Shape (OOD-Hard) & Transolver-2D (4.80M Matched) & Schur-KKT (No-$\Phi_0$, BlackBox-IFT) & 120 & 91.63 & 6.83 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Perforated L-Shape (OOD-Hard) & CNO-2D (4.83M GroupNorm) & Schur-KKT (No-$\Phi_0$, BlackBox-IFT) & 120 & 12.71 & 6.83 & No diff.\ (n.s.) & +0.223 & $3.4\times 10^{-2}$ & $2.4\times 10^{-1}$ \\
+Perforated L-Shape (OOD-Hard) & FNO-2D & Schur-KKT (No-$\Phi_0$, BlackBox-IFT) & 120 & 33.35 & 6.83 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Perforated L-Shape (OOD-Hard) & ScaleNorm-FNO & Schur-KKT (No-$\Phi_0$, BlackBox-IFT) & 120 & 25.92 & 6.83 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Reynolds Cavitation (OOD-Tex) & U-Net & Schur-KKT (Phys-Guided) & 200 & 9.97 & 7.39 & \textbf{Schur-KKT} & +0.712 & $<10^{-12}$ & $<10^{-12}$ \\
+Reynolds Cavitation (OOD-Tex) & FNO-2D & Schur-KKT (Phys-Guided) & 200 & 20.03 & 7.39 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Reynolds Cavitation (OOD-Tex) & ScaleNorm-FNO & Schur-KKT (Phys-Guided) & 200 & 21.71 & 7.39 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Reynolds Cavitation (OOD-Tex) & Soft-KKT-FNO & Schur-KKT (Phys-Guided) & 200 & 7.13 & 7.39 & \textbf{Schur-KKT (rank)$^*$} & +0.744 & $<10^{-12}$ & $<10^{-12}$ \\
+Reynolds Cavitation (OOD-Tex) & FNO-2D (p*+lam*+PDE, Dual-Parity) & Schur-KKT (Phys-Guided) & 200 & 7.92 & 7.39 & \textbf{Schur-KKT} & +0.760 & $<10^{-12}$ & $<10^{-12}$ \\
+Reynolds Cavitation (OOD-Tex) & ScaleNorm-FNO (p*+lam*+PDE, Dual-Parity) & Schur-KKT (Phys-Guided) & 200 & 9.07 & 7.39 & \textbf{Schur-KKT} & +0.924 & $<10^{-12}$ & $<10^{-12}$ \\
+Reynolds Cavitation (OOD-Tex) & U-Net (p*+lam*+PDE, Dual-Parity) & Schur-KKT (Phys-Guided) & 200 & 6.94 & 7.39 & No diff.\ (n.s.) & +0.036 & $6.6\times 10^{-1}$ & $1.0\times 10^{0}$ \\
+2D Mixed Friction (OOD-Hard) & U-Net & Schur-KKT (Op-Guided) & 200 & 40.77 & 3.99 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+2D Mixed Friction (OOD-Hard) & FNO-2D & Schur-KKT (Op-Guided) & 200 & 62.30 & 3.99 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+2D Mixed Friction (OOD-Hard) & ScaleNorm-FNO & Schur-KKT (Op-Guided) & 200 & 32.32 & 3.99 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+2D Mixed Friction (OOD-Hard) & Soft-KKT-FNO & Schur-KKT (Op-Guided) & 200 & 63.21 & 3.99 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+2D Mixed Friction (OOD-Hard) & Schur-KKT (BlackBox-IFT) & Schur-KKT (Op-Guided) & 200 & 12.30 & 3.99 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+2D Mixed Friction (OOD-Hard) & U-Net (u*+lam*, Dual-Parity) & Schur-KKT (Op-Guided) & 200 & 46.67 & 3.99 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+2D Mixed Friction (OOD-Hard) & FNO-2D (u*+lam*, Dual-Parity) & Schur-KKT (Op-Guided) & 200 & 59.45 & 3.99 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+2D Mixed Friction (OOD-Hard) & ScaleNorm-FNO (u*+lam*, Dual-Parity) & Schur-KKT (Op-Guided) & 200 & 27.31 & 3.99 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+3D Mixed Friction (OOD-Hard) & 3D-UNet & 3D Schur-KKT (Op-Guided) & 150 & 50.69 & 8.18 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+3D Mixed Friction (OOD-Hard) & FNO-3D & 3D Schur-KKT (Op-Guided) & 150 & 93.54 & 8.18 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+3D Mixed Friction (OOD-Hard) & ScaleNorm-FNO3D & 3D Schur-KKT (Op-Guided) & 150 & 1020.94 & 8.18 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+3D Mixed Friction (OOD-Hard) & Soft-KKT-FNO3D & 3D Schur-KKT (Op-Guided) & 150 & 53.79 & 8.18 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+3D Mixed Friction (OOD-Hard) & 3D Schur-KKT (BlackBox-IFT) & 3D Schur-KKT (Op-Guided) & 150 & 15.14 & 8.18 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+3D Mixed Friction (OOD-Hard) & 3D-UNet (u*+lam*, Dual-Parity) & 3D Schur-KKT (Op-Guided) & 150 & 48.07 & 8.18 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+3D Mixed Friction (OOD-Hard) & FNO-3D (u*+lam*, Dual-Parity) & 3D Schur-KKT (Op-Guided) & 150 & 54.23 & 8.18 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+3D Mixed Friction (OOD-Hard) & ScaleNorm-FNO3D (u*+lam*, Dual-Parity) & 3D Schur-KKT (Op-Guided) & 150 & 141.16 & 8.18 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+2D Mixed Die Opt.\ (Peak $\lambda_n$ Drop) & Zero-Order SPSA & 1-Solve Alart-Curnier IFT & 10 & 10.28 & 35.94 & \textbf{Schur-KKT} & +1.000 & $2.0\times 10^{-3}$ & $3.3\times 10^{-2}$ \\
+3D Cooled Dovetail (Peak $|\lambda|$) & Initial Unprofiled Crown & 1-Solve 3D SOCCP IFT (Ours) & 10 & $2.0\times 10^{-4}$ & $1.1\times 10^{-4}$ & \textbf{Schur-KKT} & +1.000 & $2.0\times 10^{-3}$ & $3.3\times 10^{-2}$ \\
+3D Cooled Dovetail (Peak $|\lambda|$) & Matched-Budget SPSA (35 ep) & 1-Solve 3D SOCCP IFT (Ours) & 10 & $1.8\times 10^{-4}$ & $1.1\times 10^{-4}$ & \textbf{Schur-KKT} & +1.000 & $2.0\times 10^{-3}$ & $3.3\times 10^{-2}$ \\
+3D Cooled Dovetail (Peak $|\lambda|$) & Exact Coarse Cholesky + 1-Solve IFT & 1-Solve 3D SOCCP IFT (Ours) & 10 & $1.1\times 10^{-4}$ & $1.1\times 10^{-4}$ & No diff.\ (n.s.) & -0.673 & $6.4\times 10^{-2}$ & $3.9\times 10^{-1}$ \\
+3D Cooled Dovetail (Opt.\ Time, s) & Exact Coarse Cholesky + 1-Solve IFT & 1-Solve 3D SOCCP IFT (Ours) & 10 & 28.27 & 2.08 & \textbf{Schur-KKT} & +1.000 & $2.0\times 10^{-3}$ & $3.3\times 10^{-2}$ \\ \bottomrule
+\end{tabular}}\end{table}
+
+\renewcommand{\thetable}{S10b}
+\begin{table}[ht]\centering
+\caption{\textbf{Strict Two-Sided Paired Wilcoxon Signed-Rank Audit — Part B: Finite-Strain Neo-Hookean (All 4 Splits) and Single-Pass 3D Multilevel Scaling (180k, 418k, 1.38M DOFs vs.\ Nested FMG-GMG Coarse Chol + V-Cycle and Single-Jump).}}
+\scriptsize\resizebox{\textwidth}{!}{\begin{tabular}{lllccccccc}
+\toprule Suite / Regime & Competing Baseline & Schur-KKT Variant & $n$ & Base Med & Ours Med & Favored & $r_{\mathrm{rb}}$ & $p_{\mathrm{2-sided}}$ & $p_{\mathrm{Holm}}$ \\
+\midrule Neo-Hookean (ID) & FNO-2D & Tangent-Schur-KKT-NO (Ours) & 100 & 16.78 & 1.73 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (ID) & ScaleNorm-FNO & Tangent-Schur-KKT-NO (Ours) & 100 & 8.71 & 1.73 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (ID) & Soft-KKT-FNO & Tangent-Schur-KKT-NO (Ours) & 100 & 15.69 & 1.73 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (ID) & Transolver-2D (5.93M Matched) & Tangent-Schur-KKT-NO (Ours) & 100 & 20.30 & 1.73 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (ID) & CNO-2D (5.93M GroupNorm) & Tangent-Schur-KKT-NO (Ours) & 100 & 8.98 & 1.73 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (ID) & Linear Schur-KKT (5.96M Matched) & Tangent-Schur-KKT-NO (Ours) & 100 & 3.73 & 1.73 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (ID) & FNO-2D (u*+lam*, Dual-Parity) & Tangent-Schur-KKT-NO (Ours) & 100 & 19.33 & 1.73 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (ID) & ScaleNorm-FNO (u*+lam*, Dual-Parity) & Tangent-Schur-KKT-NO (Ours) & 100 & 11.09 & 1.73 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (ID) & CNO-2D (5.93M GroupNorm, Dual-Parity) & Tangent-Schur-KKT-NO (Ours) & 100 & 11.03 & 1.73 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (30\% Deep Strain) & FNO-2D & Tangent-Schur-KKT-NO (Ours) & 100 & 38.48 & 3.94 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (30\% Deep Strain) & ScaleNorm-FNO & Tangent-Schur-KKT-NO (Ours) & 100 & 11.62 & 3.94 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (30\% Deep Strain) & Soft-KKT-FNO & Tangent-Schur-KKT-NO (Ours) & 100 & 24.93 & 3.94 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (30\% Deep Strain) & Transolver-2D (5.93M Matched) & Tangent-Schur-KKT-NO (Ours) & 100 & 27.09 & 3.94 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (30\% Deep Strain) & CNO-2D (5.93M GroupNorm) & Tangent-Schur-KKT-NO (Ours) & 100 & 12.67 & 3.94 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (30\% Deep Strain) & Linear Schur-KKT (5.96M Matched) & Tangent-Schur-KKT-NO (Ours) & 100 & 8.57 & 3.94 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (30\% Deep Strain) & FNO-2D (u*+lam*, Dual-Parity) & Tangent-Schur-KKT-NO (Ours) & 100 & 36.99 & 3.94 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (30\% Deep Strain) & ScaleNorm-FNO (u*+lam*, Dual-Parity) & Tangent-Schur-KKT-NO (Ours) & 100 & 12.63 & 3.94 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (30\% Deep Strain) & CNO-2D (5.93M GroupNorm, Dual-Parity) & Tangent-Schur-KKT-NO (Ours) & 100 & 20.18 & 3.94 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (Unseen $\mu$) & FNO-2D & Tangent-Schur-KKT-NO (Ours) & 100 & 26.35 & 2.19 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (Unseen $\mu$) & ScaleNorm-FNO & Tangent-Schur-KKT-NO (Ours) & 100 & 16.74 & 2.19 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (Unseen $\mu$) & Soft-KKT-FNO & Tangent-Schur-KKT-NO (Ours) & 100 & 23.70 & 2.19 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (Unseen $\mu$) & Transolver-2D (5.93M Matched) & Tangent-Schur-KKT-NO (Ours) & 100 & 24.01 & 2.19 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (Unseen $\mu$) & CNO-2D (5.93M GroupNorm) & Tangent-Schur-KKT-NO (Ours) & 100 & 12.36 & 2.19 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (Unseen $\mu$) & Linear Schur-KKT (5.96M Matched) & Tangent-Schur-KKT-NO (Ours) & 100 & 4.37 & 2.19 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (Unseen $\mu$) & FNO-2D (u*+lam*, Dual-Parity) & Tangent-Schur-KKT-NO (Ours) & 100 & 29.54 & 2.19 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (Unseen $\mu$) & ScaleNorm-FNO (u*+lam*, Dual-Parity) & Tangent-Schur-KKT-NO (Ours) & 100 & 19.30 & 2.19 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (Unseen $\mu$) & CNO-2D (5.93M GroupNorm, Dual-Parity) & Tangent-Schur-KKT-NO (Ours) & 100 & 16.79 & 2.19 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (OOD-Hard) & FNO-2D & Tangent-Schur-KKT-NO (Ours) & 100 & 44.88 & 5.77 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (OOD-Hard) & ScaleNorm-FNO & Tangent-Schur-KKT-NO (Ours) & 100 & 27.38 & 5.77 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (OOD-Hard) & Soft-KKT-FNO & Tangent-Schur-KKT-NO (Ours) & 100 & 39.75 & 5.77 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (OOD-Hard) & Transolver-2D (5.93M Matched) & Tangent-Schur-KKT-NO (Ours) & 100 & 38.01 & 5.77 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (OOD-Hard) & CNO-2D (5.93M GroupNorm) & Tangent-Schur-KKT-NO (Ours) & 100 & 19.53 & 5.77 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (OOD-Hard) & Linear Schur-KKT (5.96M Matched) & Tangent-Schur-KKT-NO (Ours) & 100 & 7.01 & 5.77 & \textbf{Schur-KKT} & +0.735 & $1.8\times 10^{-10}$ & $5.7\times 10^{-9}$ \\
+Neo-Hookean (OOD-Hard) & FNO-2D (u*+lam*, Dual-Parity) & Tangent-Schur-KKT-NO (Ours) & 100 & 46.61 & 5.77 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (OOD-Hard) & ScaleNorm-FNO (u*+lam*, Dual-Parity) & Tangent-Schur-KKT-NO (Ours) & 100 & 26.77 & 5.77 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+Neo-Hookean (OOD-Hard) & CNO-2D (5.93M GroupNorm, Dual-Parity) & Tangent-Schur-KKT-NO (Ours) & 100 & 20.18 & 5.77 & \textbf{Schur-KKT} & +1.000 & $<10^{-12}$ & $<10^{-12}$ \\
+3D 180k-DOF (Time, ms) & Opt 3D GMG (Cold Chol) & Multilevel Neural-Schur & 10 & 680.23 & 453.14 & \textbf{Schur-KKT} & +1.000 & $2.0\times 10^{-3}$ & $3.3\times 10^{-2}$ \\
+3D 180k-DOF (Time, ms) & Opt 3D GMG (FMG-Warm) & Multilevel Neural-Schur & 10 & 448.17 & 453.14 & No diff.\ (n.s.) & +0.164 & $7.0\times 10^{-1}$ & $1.0\times 10^{0}$ \\
+3D 180k-DOF (Time, ms) & Nested FMG-GMG (Coarse Chol + V-Cycle) & Multilevel Neural-Schur & 10 & 518.57 & 453.14 & \textbf{Schur-KKT} & +1.000 & $2.0\times 10^{-3}$ & $3.3\times 10^{-2}$ \\
+3D 180k-DOF (Time, ms) & Single-Jump 2-Lvl (Abl.) & Multilevel Neural-Schur & 10 & 570.48 & 453.14 & \textbf{Schur-KKT} & +1.000 & $2.0\times 10^{-3}$ & $3.3\times 10^{-2}$ \\
+3D 180k-DOF (Total PCG) & Opt 3D GMG (Cold Chol) & Multilevel Neural-Schur & 10 & 160.50 & 108.00 & \textbf{Schur-KKT} & +1.000 & $2.0\times 10^{-3}$ & $3.3\times 10^{-2}$ \\
+3D 180k-DOF (Total PCG) & Opt 3D GMG (FMG-Warm) & Multilevel Neural-Schur & 10 & 106.50 & 108.00 & No diff.\ (n.s.) & -0.236 & $5.4\times 10^{-1}$ & $1.0\times 10^{0}$ \\
+3D 180k-DOF (Total PCG) & Nested FMG-GMG (Coarse Chol + V-Cycle) & Multilevel Neural-Schur & 10 & 100.00 & 108.00 & No diff.\ (n.s.) & -0.673 & $6.4\times 10^{-2}$ & $3.9\times 10^{-1}$ \\
+3D 180k-DOF (Total PCG) & Single-Jump 2-Lvl (Abl.) & Multilevel Neural-Schur & 10 & 163.00 & 108.00 & \textbf{Schur-KKT} & +1.000 & $2.0\times 10^{-3}$ & $3.3\times 10^{-2}$ \\
+3D 418k-DOF (Time, ms) & Opt 3D GMG (Cold Chol) & Multilevel Neural-Schur & 15 & 914.79 & 548.87 & \textbf{Schur-KKT} & +1.000 & $6.1\times 10^{-5}$ & $1.9\times 10^{-3}$ \\
+3D 418k-DOF (Time, ms) & Opt 3D GMG (FMG-Warm) & Multilevel Neural-Schur & 15 & 592.28 & 548.87 & \textbf{Schur-KKT} & +1.000 & $6.1\times 10^{-5}$ & $1.9\times 10^{-3}$ \\
+3D 418k-DOF (Time, ms) & Nested FMG-GMG (Coarse Chol + V-Cycle) & Multilevel Neural-Schur & 15 & 669.27 & 548.87 & \textbf{Schur-KKT} & +1.000 & $6.1\times 10^{-5}$ & $1.9\times 10^{-3}$ \\
+3D 418k-DOF (Time, ms) & Single-Jump 2-Lvl (Abl.) & Multilevel Neural-Schur & 15 & 584.04 & 548.87 & \textbf{Schur-KKT} & +1.000 & $6.1\times 10^{-5}$ & $1.9\times 10^{-3}$ \\
+3D 418k-DOF (Total PCG) & Opt 3D GMG (Cold Chol) & Multilevel Neural-Schur & 15 & 172.00 & 105.00 & \textbf{Schur-KKT} & +1.000 & $6.5\times 10^{-4}$ & $1.5\times 10^{-2}$ \\
+3D 418k-DOF (Total PCG) & Opt 3D GMG (FMG-Warm) & Multilevel Neural-Schur & 15 & 108.00 & 105.00 & \textbf{Schur-KKT} & +1.000 & $9.5\times 10^{-4}$ & $1.8\times 10^{-2}$ \\
+3D 418k-DOF (Total PCG) & Nested FMG-GMG (Coarse Chol + V-Cycle) & Multilevel Neural-Schur & 15 & 102.00 & 105.00 & \textit{Baseline} & -0.945 & $2.5\times 10^{-3}$ & $3.3\times 10^{-2}$ \\
+3D 418k-DOF (Total PCG) & Single-Jump 2-Lvl (Abl.) & Multilevel Neural-Schur & 15 & 205.00 & 105.00 & \textbf{Schur-KKT} & +1.000 & $6.5\times 10^{-4}$ & $1.5\times 10^{-2}$ \\
+3D 1.38M-DOF (Time, ms) & Opt 3D GMG (Cold Chol) & Multilevel Neural-Schur & 15 & 1595.24 & 940.08 & \textbf{Schur-KKT} & +1.000 & $6.1\times 10^{-5}$ & $1.9\times 10^{-3}$ \\
+3D 1.38M-DOF (Time, ms) & Opt 3D GMG (FMG-Warm) & Multilevel Neural-Schur & 15 & 1118.59 & 940.08 & \textbf{Schur-KKT} & +0.933 & $4.3\times 10^{-4}$ & $1.1\times 10^{-2}$ \\
+3D 1.38M-DOF (Time, ms) & Nested FMG-GMG (Coarse Chol + V-Cycle) & Multilevel Neural-Schur & 15 & 988.08 & 940.08 & No diff.\ (n.s.) & +0.217 & $4.9\times 10^{-1}$ & $1.0\times 10^{0}$ \\
+3D 1.38M-DOF (Time, ms) & Single-Jump 2-Lvl (Abl.) & Multilevel Neural-Schur & 15 & 1882.39 & 940.08 & \textbf{Schur-KKT} & +1.000 & $6.1\times 10^{-5}$ & $1.9\times 10^{-3}$ \\
+3D 1.38M-DOF (Total PCG) & Opt 3D GMG (Cold Chol) & Multilevel Neural-Schur & 15 & 210.00 & 124.00 & \textbf{Schur-KKT} & +1.000 & $6.5\times 10^{-4}$ & $1.5\times 10^{-2}$ \\
+3D 1.38M-DOF (Total PCG) & Opt 3D GMG (FMG-Warm) & Multilevel Neural-Schur & 15 & 145.00 & 124.00 & \textbf{Schur-KKT} & +0.925 & $1.6\times 10^{-3}$ & $2.9\times 10^{-2}$ \\
+3D 1.38M-DOF (Total PCG) & Nested FMG-GMG (Coarse Chol + V-Cycle) & Multilevel Neural-Schur & 15 & 112.00 & 124.00 & \textit{Baseline} & -1.000 & $6.4\times 10^{-4}$ & $1.5\times 10^{-2}$ \\
+3D 1.38M-DOF (Total PCG) & Single-Jump 2-Lvl (Abl.) & Multilevel Neural-Schur & 15 & 368.00 & 124.00 & \textbf{Schur-KKT} & +1.000 & $6.5\times 10^{-4}$ & $1.5\times 10^{-2}$ \\ \bottomrule
+\end{tabular}}\end{table}
+
+\clearpage
+\setcounter{table}{10}\renewcommand{\thetable}{S\arabic{table}}
+\begin{table}[ht]\centering
+\caption{\textbf{Exact Trainable Parameter Counts and Per-Seed RTX 5090 Training Wall-Clock Time Across All Five Continuum Suites.}}
+\scriptsize\begin{tabular}{llcc}
+\toprule Suite & Model Configuration & Trainable Parameters & Wall-Clock Training Time \\
+\midrule Obstacle VI ($64^2$) & DeepONet & 548,001 (0.55M) & 35 s \\
+Obstacle VI ($64^2$) & U-Net & 1,927,201 (1.93M) & 45 s \\
+Obstacle VI ($64^2$) & FNO-2D / ScaleNorm / Soft-KKT & 4,730,689 (4.73M) & 55 s \\
+Obstacle VI ($64^2$) & U-NO & 4,892,417 (4.89M) & 70 s \\
+Obstacle VI ($64^2$) & Transolver-2D (4.80M Matched) & 4,803,841 (4.80M) & 12.4 min \\
+Obstacle VI ($64^2$) & CNO-2D (4.83M GroupNorm) & 4,830,647 (4.83M) & 3.0 min \\
+Obstacle VI ($64^2$) & FCG-NO Preconditioner & 4,730,689 (4.73M) & 40 s \\
+Obstacle VI ($64^2$) & Schur-KKT-NO (Full+$\Phi_0$) & 4,751,283 (4.75M) & 95 s \\
+Perforated L-Shape & Schur-KKT-NO (No-$\Phi_0$) & 4,751,187 (4.75M) & 85 s \\
+2D Mixed Friction & U-Net (u*+lam*, Dual-Parity) & 475,172 (0.48M) & 15 s \\
+2D Mixed Friction & FNO-2D (u*+lam*, Dual-Parity) & 2,964,964 (2.96M) & 18 s \\
+2D Mixed Friction & ScaleNorm-FNO (u*+lam*, Dual-Parity) & 2,964,964 (2.96M) & 18 s \\
+2D Mixed Friction & Schur-KKT-NO (2D Coupled) & 2,980,994 (2.98M) & 66 s \\
+3D Mixed Friction & 3D-UNet (u*+lam*, Dual-Parity) & 803,902 (0.80M) & 15 s \\
+3D Mixed Friction & FNO-3D (u*+lam*, Dual-Parity) & 1,363,478 (1.36M) & 33 s \\
+3D Mixed Friction & ScaleNorm-FNO3D (u*+lam*, Dual-Parity) & 1,363,478 (1.36M) & 33 s \\
+3D Mixed Friction & 3D Schur-KKT-NO (Lorentz Cone) & 1,412,367 (1.41M) & 2.4 min \\
+Finite-Strain Neo-Hook. & Transolver-2D (5.93M Matched) & 5,926,018 (5.93M) & 57 s \\
+Finite-Strain Neo-Hook. & CNO-2D (5.93M GroupNorm) & 5,931,718 (5.93M) & 45 s \\
+Finite-Strain Neo-Hook. & CNO-2D (5.93M GroupNorm, Dual-Parity) & 5,932,872 (5.93M) & 46 s \\
+Finite-Strain Neo-Hook. & FNO-2D / ScaleNorm (u*+lam*, Parity) & 2,964,964 (2.96M) & 15 s \\
+Finite-Strain Neo-Hook. & Linear Schur-KKT (5.96M Matched) & 5,962,762 (5.96M) & 2.0 min \\
+Finite-Strain Neo-Hook. & Tangent-Schur-KKT-NO (Ours) & 5,955,728 (5.96M) & 2.5 min \\
+Reynolds Cavitation & FNO / ScaleNorm (p*+lam*+PDE, Parity) & 4,733,186 (4.73M) & 27 s \\
+Reynolds Cavitation & U-Net (p*+lam*+PDE, Dual-Parity) & 843,042 (0.84M) & 29 s \\
+Reynolds Cavitation & Schur-KKT-NO ($64^2$) & 4,751,283 (4.75M) & 90 s \\
+3D Scaling (3.5k$\to$1.38M) & Coarse 3D Schur-KKT ($13\times 13\times 7$) & 1,398,715 (1.40M) & 59 s \\
+3D Cooled Dovetail & Coarse True-Void Schur-NO ($21\times 21\times 11$) & 10,472,419 (10.47M) & 25 s \\ \bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[ht]\centering
+\caption{\textbf{Fair Capacity-Matched Baseline Controls (4.80M--5.96M Parameters, 3 Seeds Mean $\pm$ s.d., GroupNorm Anti-Aliased CNO \& Float32-Warmup Transolver).} Parameter counts are metadata and are intentionally not bolded.}
+\scriptsize\resizebox{\textwidth}{!}{\begin{tabular}{llccccc}
+\toprule Suite & Capacity-Matched Model & Params & ID (\%) & 5$\times$ NH / Deep (\%) & OOD-Hard (\%) & OOD-Hard KKT/SOCCP \\
+\midrule Obstacle VI ($64^2$) & Transolver-2D (4.80M, fp32-warmup) & 4,803,841 & 9.28 $\pm$ 0.93 & 280.88 $\pm$ 115.43 & 110.24 $\pm$ 11.09 & $2.6\times 10^{4}$ \\
+ & CNO-2D (4.83M, GroupNorm) & 4,830,647 & 2.62 $\pm$ 0.33 & 61.56 $\pm$ 31.56 & 78.55 $\pm$ 20.49 & $2.5\times 10^{3}$ \\
+ & Schur-KKT-NO (4.75M, BB-IFT) & 4,751,283 & \textbf{0.43 $\pm$ 0.01} & \textbf{0.99 $\pm$ 0.02} & \textbf{0.82 $\pm$ 0.01} & $\mathbf{9.5}\times\mathbf{10}^{-11}$ \\
+\midrule
+Perforated L-Shape & Transolver-2D (4.80M, fp32-warmup) & 4,804,129 & 36.14 $\pm$ 0.42 & 174.60 $\pm$ 32.28 & 97.62 $\pm$ 9.13 & $2.4\times 10^{2}$ \\
+ & CNO-2D (4.83M, GroupNorm) & 4,831,313 & 1.85 $\pm$ 0.13 & 30.90 $\pm$ 8.93 & 12.77 $\pm$ 0.93 & $1.7\times 10^{3}$ \\
+ & Schur-KKT-NO (4.75M, No-$\Phi_0$) & 4,751,187 & \textbf{1.18 $\pm$ 0.26} & \textbf{6.00 $\pm$ 0.10} & \textbf{10.86 $\pm$ 0.27} & $\mathbf{9.9}\times\mathbf{10}^{-11}$ \\
+\midrule
+Neo-Hookean (30\%) & Transolver-2D (5.93M, fp32-warmup) & 5,926,018 & 22.08 $\pm$ 2.51 & 28.00 $\pm$ 0.62 (Deep) & 36.18 $\pm$ 2.38 & $5.3\times 10^{-2}$ \\
+ & CNO-2D (5.93M, GroupNorm) & 5,931,718 & 9.31 $\pm$ 0.35 & 15.43 $\pm$ 4.33 (Deep) & 19.72 $\pm$ 0.31 & $3.2\times 10^{-2}$ \\
+ & Linear Schur-KKT (5.96M, Static) & 5,962,762 & 3.88 $\pm$ 0.01 & 8.55 $\pm$ 0.04 (Deep) & 7.68 $\pm$ 0.02 & $2.0\times 10^{-8}$ \\
+ & Tangent-Schur-KKT-NO (5.96M, Ours) & 5,955,728 & \textbf{1.79 $\pm$ 0.05} & \textbf{4.02 $\pm$ 0.19 (Deep)} & \textbf{5.69 $\pm$ 0.11} & $\mathbf{1.6}\times\mathbf{10}^{-8}$ \\ \bottomrule
+\end{tabular}}\end{table}
+
+\begin{table}[ht]\centering
+\caption{\textbf{Differentiable 1-Solve Exact IFT Audit and True-Void 3D Cooled Aero-Dovetail Coupled Material--Crown Co-Design: Part A compares 1-Solve Exact IFT against True Full-Graph Unrolled PGD (stable $\eta=1.6/L_{\max}$) and FISTA against float64 Central Finite-Difference Truth (16 isotropic random unit directions, Obstacle $64^2$ OOD-Hard, plus $128^2$ $\mathcal{O}(1)$ net delta VRAM audit; bold inside Fwd / Bwd marks strictly the fastest backward pass); Part B reports Inverse Heterogeneous Material Identification ($n=20$), Genuine Mixed Stick--Slip Die Optimization ($n=10$, $\mu=0.50$, Exact Float64 FEM-SOCCP Verification), and the True-Void 3D Cooled Aero-Dovetail Coupled $E(\mathbf{x})$ + Crown Co-Design ($145,677$ active solid DOFs, $21\times 21\times 11$ coarse IFT, $n=10$, $\mu=0.45$, $Q=10\text{--}500$ end-to-end amortized speedup vs.\ same-order Exact Coarse Cholesky IFT and Direct Fine SPSA including offline data generation and training).}}
+\scriptsize\resizebox{\textwidth}{!}{\begin{tabular}{lccccc}
+\toprule \multicolumn{6}{l}{\textbf{Part A: True Full-Graph Unrolled Solvers vs.\ 1-Solve Exact IFT (Central Finite-Difference Truth)}} \\
+\midrule Differentiation Method & Cos vs.\ FD Truth & Rel-$L_2$ vs.\ FD & Fwd / Bwd (ms) & Total (ms) & Peak VRAM (MB) \\
+\midrule 1-Solve Exact IFT (Same-Prec f64, $\mathcal{O}(1)$ RAM) & \textbf{1.000000} & $\mathbf{9.9}\times\mathbf{10}^{-5}$ & 38.5 / 12.2 & 50.7 & 488.4 \\
+1-Solve Exact IFT (Ours, fp32 Op + f64 Solve) & \textbf{1.000000} & $1.5\times 10^{-4}$ & 36.0 / \textbf{8.8} & 44.8 & 344.5 \\
+True Unrolled PGD (K=20, stable $\eta$) & 0.986944 & $1.8\times 10^{-1}$ & 8.4 / 16.9 & 25.2 & \textbf{253.6} \\
+True Unrolled PGD (K=50, stable $\eta$) & 0.989972 & $1.5\times 10^{-1}$ & 11.1 / 21.7 & 32.7 & 261.8 \\
+True Unrolled PGD (K=150, stable $\eta$) & 0.993778 & $1.1\times 10^{-1}$ & 22.0 / 52.2 & 74.2 & 287.5 \\
+True Unrolled PGD (K=300, stable $\eta$) & 0.994664 & $1.0\times 10^{-1}$ & 36.7 / 98.6 & 135.3 & 326.2 \\
+True Unrolled PGD (K=600, stable $\eta$) & 0.998920 & $4.7\times 10^{-2}$ & 68.5 / 190.4 & 258.9 & 403.6 \\
+True Unrolled FISTA (K=10, Nesterov) & 0.982774 & $1.9\times 10^{-1}$ & 7.7 / 11.0 & \textbf{18.6} & 254.4 \\
+True Unrolled FISTA (K=30, Nesterov) & 0.978696 & $2.1\times 10^{-1}$ & 10.1 / 16.7 & 26.8 & 264.6 \\
+True Unrolled FISTA (K=60, Nesterov) & 0.970357 & $3.2\times 10^{-1}$ & 15.3 / 27.5 & 42.8 & 279.8 \\
+\midrule
+$128^2$ ($B=8$): 1-Solve Exact IFT ($\mathcal{O}(1)$ RAM) & -- & -- & 114.7 / 15.3 & 130.0 & 1126.5 ($\Delta$) \\
+$128^2$ ($B=8$): True Unrolled PGD (K=20) & -- & -- & 8.8 / 23.4 & \textbf{32.2} & \textbf{763.5 ($\Delta$)} \\
+$128^2$ ($B=8$): True Unrolled PGD (K=50) & -- & -- & 12.3 / 50.7 & 63.0 & 857.4 ($\Delta$) \\
+$128^2$ ($B=8$): True Unrolled PGD (K=150) & -- & -- & 26.3 / 140.3 & 166.5 & 958.2 ($\Delta$) \\
+$128^2$ ($B=8$): True Unrolled PGD (K=300) & -- & -- & 47.3 / 275.0 & 322.4 & 1109.4 ($\Delta$) \\
+$128^2$ ($B=8$): True Unrolled PGD (K=600) & -- & -- & 88.6 / 544.1 & 632.7 & 1411.7 ($\Delta$) \\
+$128^2$ ($B=8$): True Unrolled PGD (K=1200) & -- & -- & 173.0 / 1080.2 & 1253.2 & 2016.4 ($\Delta$) \\ \bottomrule
+\end{tabular}}
+\vspace{0.6em}
+\resizebox{\textwidth}{!}{\begin{tabular}{llccc}
+\toprule \multicolumn{5}{l}{\textbf{Part B: Inverse Heterogeneous Material Identification ($n=20$) \& Mixed Stick--Slip Die Optimization ($n=10$)}} \\
+\midrule Task / Regime & Method & Field $a$ Err.\ or Peak Stress Drop & GT-VI Unseen Err.\ or Load/Stick & Opt.\ Time (ms) \\
+\midrule ID Probes (0\% noise) & Schur-KKT-NO (1-Solve IFT) & \textbf{3.29 $\pm$ 1.54\%} & \textbf{0.55 $\pm$ 0.30\%} & 360.7 \\
+ & Soft-KKT-FNO (Grad) & 6.24 $\pm$ 1.58\% & 1.35 $\pm$ 0.63\% & 58.5 \\
+ & FNO-2D (Grad) & 6.79 $\pm$ 2.00\% & 1.30 $\pm$ 0.85\% & \textbf{57.8} \\
+ & Schur-KKT-NO (Zero-Order SPSA) & 13.05 $\pm$ 5.91\% & 2.94 $\pm$ 1.84\% & 634.8 \\
+\midrule
+ID Probes (2\% noise) & Schur-KKT-NO (1-Solve IFT) & \textbf{3.52 $\pm$ 1.62\%} & \textbf{0.60 $\pm$ 0.37\%} & 360.9 \\
+ & Soft-KKT-FNO (Grad) & 6.39 $\pm$ 1.62\% & 1.39 $\pm$ 0.64\% & 57.5 \\
+ & FNO-2D (Grad) & 6.96 $\pm$ 2.03\% & 1.33 $\pm$ 0.87\% & \textbf{57.1} \\
+ & Schur-KKT-NO (Zero-Order SPSA) & 13.06 $\pm$ 5.92\% & 2.95 $\pm$ 1.84\% & 635.0 \\
+\midrule
+OOD-Hard Probes (0\% noise) & Schur-KKT-NO (1-Solve IFT) & \textbf{4.07 $\pm$ 0.99\%} & \textbf{0.64 $\pm$ 0.27\%} & 539.1 \\
+ & Soft-KKT-FNO (Grad) & 156.94 $\pm$ 18.52\% & 24.61 $\pm$ 2.93\% & \textbf{57.7} \\
+ & FNO-2D (Grad) & 166.79 $\pm$ 14.54\% & 21.22 $\pm$ 2.92\% & 59.0 \\
+ & Schur-KKT-NO (Zero-Order SPSA) & 13.07 $\pm$ 4.40\% & 2.63 $\pm$ 0.93\% & 994.2 \\
+\midrule
+OOD-Hard Probes (2\% noise) & Schur-KKT-NO (1-Solve IFT) & \textbf{4.28 $\pm$ 1.06\%} & \textbf{0.67 $\pm$ 0.31\%} & 537.8 \\
+ & Soft-KKT-FNO (Grad) & 156.90 $\pm$ 18.41\% & 24.61 $\pm$ 2.92\% & 57.6 \\
+ & FNO-2D (Grad) & 166.71 $\pm$ 14.55\% & 21.22 $\pm$ 2.93\% & \textbf{57.2} \\
+ & Schur-KKT-NO (Zero-Order SPSA) & 13.08 $\pm$ 4.40\% & 2.64 $\pm$ 0.94\% & 994.9 \\
+\midrule
+2D Mixed Die Opt.\ ($\mu=0.50$, $n=10$) & Schur-KKT-NO (1-Solve Alart-Curnier IFT) & \textbf{$\lambda_n$: $-$35.0$\pm$11.7\% / $|\lambda_t|$: $-$24.6$\pm$18.2\%} & Load err 0.42\%, Stick 70.5\% (KKT $1.2\times 10^{-14}$) & 954.5 \\
+ & Schur-KKT-NO (Zero-Order SPSA) & $\lambda_n$: $-$10.4$\pm$4.4\% / $|\lambda_t|$: $-$7.8$\pm$11.2\% & Load err \textbf{0.19\%}, Stick 66.4\% (KKT $5.5\times 10^{-14}$) & \textbf{887.5} \\
+\midrule
+3D Cooled Dovetail ($145.7\text{k}$ True-Void, $n=10$) & 1-Solve 3D SOCCP IFT (Ours) & Peak $|\lambda|$: $1.2\times 10^{-4}$, $|\lambda_t|$: $4.6\times 10^{-5}$ & Eq $8.4\times 10^{-9}$\%, KKT $9.6\times 10^{-10}$, Stk 27.4\% & \textbf{2101} \\
+ & Exact Coarse Cholesky + 1-Solve IFT & \textbf{Peak $|\lambda|$: $1.1\times 10^{-4}$, $|\lambda_t|$: $4.6\times 10^{-5}$} & Eq $8.8\times 10^{-9}$\%, KKT $9.0\times 10^{-10}$, Stk 27.3\% & 28271 \\
+ & Matched-Budget SPSA (35 ep) & Peak $|\lambda|$: $1.8\times 10^{-4}$, $|\lambda_t|$: $7.2\times 10^{-5}$ & Eq $7.3\times 10^{-9}$\%, KKT $8.1\times 10^{-10}$, Stk 28.8\% & 3265 \\
+ & Initial Unprofiled Crown & Peak $|\lambda|$: $2.0\times 10^{-4}$, $|\lambda_t|$: $8.1\times 10^{-5}$ & Eq $8.2\times 10^{-9}$\%, KKT $9.7\times 10^{-10}$, Stk 21.4\% & -- \\
+\midrule
+3D Dovetail Amort.\ (vs.\ Exact Chol IFT, incl.\ 156.4\,s Data+Train + Fine Cert) & Multi-Query ($Q=10 / 100 / 500$) & 1.6$\times$ / 6.0$\times$ / 8.0$\times$ vs.\ Exact Chol IFT & 190\,s / 494\,s / 1843\,s vs.\ 295\,s / 2954\,s / 14772\,s & 3372/q \\
+3D Dovetail Amort.\ (vs.\ Direct Fine SPSA, incl.\ 156.4\,s Data+Train + Fine Cert) & Multi-Query ($Q=10 / 100 / 500$) & 4.8$\times$ / 18.5$\times$ / 24.8$\times$ vs.\ Fine SPSA & 190\,s / 494\,s / 1843\,s vs.\ 913\,s / 9131\,s / 45655\,s & 3372/q \\ \bottomrule
+\end{tabular}}\end{table}
+
+\end{document}

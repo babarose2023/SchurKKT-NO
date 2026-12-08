@@ -1,0 +1,29 @@
+suite,model,params,params_m,train_sec,train_time
+Obstacle VI ($64^2$),DeepONet,548001,0.55,35.0,35 s
+Obstacle VI ($64^2$),U-Net,1927201,1.93,45.0,45 s
+Obstacle VI ($64^2$),FNO-2D / ScaleNorm / Soft-KKT,4730689,4.73,55.0,55 s
+Obstacle VI ($64^2$),U-NO,4892417,4.89,70.0,70 s
+Obstacle VI ($64^2$),Transolver-2D (4.80M Matched),4803841,4.8,745.9,12.4 min
+Obstacle VI ($64^2$),CNO-2D (4.83M GroupNorm),4830647,4.83,179.0,3.0 min
+Obstacle VI ($64^2$),FCG-NO Preconditioner,4730689,4.73,40.0,40 s
+Obstacle VI ($64^2$),Schur-KKT-NO (Full+Phi0),4751283,4.75,95.0,95 s
+Perforated L-Shape,Schur-KKT-NO (No-Phi0),4751187,4.75,85.0,85 s
+2D Mixed Friction,"U-Net (u*+lam*, Dual-Parity)",475172,0.48,15.1,15 s
+2D Mixed Friction,"FNO-2D (u*+lam*, Dual-Parity)",2964964,2.96,17.7,18 s
+2D Mixed Friction,"ScaleNorm-FNO (u*+lam*, Dual-Parity)",2964964,2.96,17.5,18 s
+2D Mixed Friction,Schur-KKT-NO (2D Coupled),2980994,2.98,65.6,66 s
+3D Mixed Friction,"3D-UNet (u*+lam*, Dual-Parity)",803902,0.8,15.4,15 s
+3D Mixed Friction,"FNO-3D (u*+lam*, Dual-Parity)",1363478,1.36,32.9,33 s
+3D Mixed Friction,"ScaleNorm-FNO3D (u*+lam*, Dual-Parity)",1363478,1.36,32.7,33 s
+3D Mixed Friction,3D Schur-KKT-NO (Lorentz Cone),1412367,1.41,143.4,2.4 min
+Finite-Strain Neo-Hook.,Transolver-2D (5.93M Matched),5926018,5.93,57.3,57 s
+Finite-Strain Neo-Hook.,CNO-2D (5.93M GroupNorm),5931718,5.93,45.5,45 s
+Finite-Strain Neo-Hook.,"CNO-2D (5.93M GroupNorm, Dual-Parity)",5932872,5.93,46.2,46 s
+Finite-Strain Neo-Hook.,"FNO-2D / ScaleNorm (u*+lam*, Parity)",2964964,2.96,15.1,15 s
+Finite-Strain Neo-Hook.,Linear Schur-KKT (5.96M Matched),5962762,5.96,120.0,2.0 min
+Finite-Strain Neo-Hook.,Tangent-Schur-KKT-NO (Ours),5955728,5.96,150.0,2.5 min
+Reynolds Cavitation,"FNO / ScaleNorm (p*+lam*+PDE, Parity)",4733186,4.73,26.5,27 s
+Reynolds Cavitation,"U-Net (p*+lam*+PDE, Dual-Parity)",843042,0.84,28.9,29 s
+Reynolds Cavitation,Schur-KKT-NO ($64^2$),4751283,4.75,90.0,90 s
+3D Scaling (3.5k$\to$1.38M),Coarse 3D Schur-KKT (13x13x7),1398715,1.4,59.1,59 s
+3D Cooled Dovetail,Coarse True-Void Schur-NO (21x21x11),10472419,10.47,25.1,25 s
