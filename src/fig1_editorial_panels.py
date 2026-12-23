@@ -137,7 +137,7 @@ def draw_panel_b_guarantees(ax, bm1_res_errs, ml_pcg_seq, sj_pcg_seq):
             "col": C_OURS, "bg": "#F0FDFA", "tag": "T1",
             "title": "SPD Bulk Compliance & Well-Posedness",
             "eq": "$\\hat{\\mathcal{G}}_\\theta = \\hat{\\Phi}_\\theta\\hat{\\Phi}_\\theta^\\top\\!+\\!\\mathrm{diag}(\\hat{\\mathbf{s}}_\\theta) \\succ 0$",
-            "sub": "Unique LCP & SPD Delassus ($\\mu < \\mu_{\\mathrm{KP}}$)",
+            "sub": "Unique LCP; SPD Delassus (local diff.)",
         },
         {
             "y0": 0.515, "h": 0.215,
@@ -155,10 +155,10 @@ def draw_panel_b_guarantees(ax, bm1_res_errs, ml_pcg_seq, sj_pcg_seq):
         },
         {
             "y0": 0.015, "h": 0.215,
-            "col": C_GRN, "bg": "#F0FDF4", "tag": "T4",
-            "title": "Exact-Adjoint SPD Multilevel V-Cycle",
+            "col": C_GRN, "bg": "#F0FDF4", "tag": "T4a/b",
+            "title": "Exact-Adjoint SPD V-Cycle",
             "eq": "$\\mathbf{I}_\\ell^{\\ell-1} = (\\mathbf{I}_{\\ell-1}^\\ell)^\\top,\\; h_{\\ell-1}/h_\\ell \\leq 2,\\; \\mathbf{B}_0 \\succ 0$",
-            "sub": f"Bounded-contrast $\\mathcal{{O}}(1)$ ({ml_lo:.1f}$\\to${ml_hi:.1f} PCG/st)",
+            "sub": f"SPD proved; emp. {ml_lo:.1f}$\\to${ml_hi:.1f} PCG/st",
         },
     ]
 
@@ -223,7 +223,7 @@ def draw_panel_b_guarantees(ax, bm1_res_errs, ml_pcg_seq, sj_pcg_seq):
             ax.text(gx0 + xs[2] * gw, emp[2] + 0.014, f"{bm1_res_errs[2]:.1f}%", fontsize=7.6, color=C_DARK, ha="center", va="bottom", zorder=6)
             ax.plot([gx0, gx1], [gy0 + 0.004, gy0 + 0.004], color="#94A3B8", lw=0.6, zorder=3)
 
-        elif r["tag"] == "T4":
+        elif r["tag"] == "T4a/b":
             npts = len(ml_pcg_seq)
             xs = np.linspace(0.08, 0.92, npts)
             vmax_p = max(sj_hi * 1.18, 115.0)

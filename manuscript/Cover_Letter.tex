@@ -1,0 +1,60 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.5cm,top=1.15cm,bottom=1.15cm]{geometry}
+\linespread{0.90}
+\pagestyle{empty}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\emergencystretch=1.5em
+
+\textbf{Jiang Zhang}$^{1,2,*}$, \textbf{Zihan Dong}$^{2}$, and \textbf{Ming Li}$^{2}$\\
+{\footnotesize
+$^{1}$Department of Orthopedics, Huashan Hospital, Fudan University, Shanghai, China.\\
+$^{2}$Shenzhen University Medical School, Shenzhen, China.\\
+$^{*}$Correspondence: \texttt{2022221216@email.szu.edu.cn}
+}
+
+\vspace{0.3em}
+\hrule
+\vspace{0.4em}
+
+December 23, 2026
+
+Editorial Board\\
+\textit{Nature Computational Science}\\
+Springer Nature
+
+Dear Editors,
+
+We are pleased to submit our Article manuscript entitled \textbf{``Symmetric Neural Green--Schur Operators for Differentiable and Certified Continuum Variational Inequalities''} by Jiang Zhang, Zihan Dong, and Ming Li for consideration in \textit{Nature Computational Science}.
+
+Neural operators have delivered major speedups for smooth boundary-value partial differential equations (PDEs)---exemplified by geometry-aware frameworks such as \texttt{DIMON} (\textit{Nat.\ Comput.\ Sci.}\ 2024) and reusable finite-element surrogates such as \texttt{NOEM} (\textit{Nat.\ Comput.\ Sci.}\ 2026)---yet fundamental obstacles persist for \emph{unilateral variational inequalities} (VIs) and frictional second-order cone complementarity problems (SOCCPs) governing contact, stick--slip friction, and hydrodynamic cavitation. Moving free boundaries induce non-1-homogeneous switching under fixed obstacles and kink singularities that defeat end-to-end regression, soft penalty losses, and scale-normalized architectures.
+
+Our work introduces the \textbf{Symmetric Neural Green--Schur Operator (Schur-KKT-NO)} and its \textbf{Certified Multilevel Exact-Adjoint Neural-Schur V-Cycle}, built around three tightly coupled contributions:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\topsep}{2pt}\setlength{\parsep}{0pt}
+  \item \textbf{Operator--constraint decoupling with exact algebraic structure.} Rather than regressing primal fields directly, a neural backbone predicts an unconditionally symmetric positive-definite (SPD) low-rank-plus-diagonal compliance operator (lifted via a Newton--Schur tangent identity for finite-strain Neo-Hookean hyperelasticity), while external loads, obstacles, and friction coefficients bypass the encoder into safeguarded GPU Woodbury-PDAS/Mehrotra IPM or Alart--Curnier SOCCP layers. Theorem~1 proves unconditional SPD reciprocity and frictionless LCP uniqueness (explicitly distinguishing conditional local differentiability for Coulomb friction), and Theorem~2 establishes $\mathcal{O}(nr^2+r^3)$ per-step complexity.
+  \item \textbf{Differentiable non-smooth contact and multi-query co-design.} Single-solve implicit differentiation (IFT) matches float64 central finite differences to $\cos = 1.000000$ (relative $L_2$ error $9.95\times 10^{-5}$) with $\mathcal{O}(1)$ activation memory in solver depth $K$. Across ten independent true-void-excluded 3D cooled turbine dovetail coupled material--crown co-design cases (145,677 active solid DOFs, 19.1\% void eliminated), 1-Solve 3D SOCCP IFT lowers the peak discrete nodal contact force ($\max_i\|\lambda_i\|_2$) by 41.8\% and peak tangential nodal reaction by 43.1\% (10/10 cases improved; numerically similar to same-order Exact Coarse Cholesky IFT at $-$42.3\%, $p_{\mathrm{Holm}}=0.387$, no statistically significant difference detected), while reducing mean per-query optimization time from 28.27\,s to 2.10\,s ($13.5\times$ measured speedup). A measured-cost amortization model including offline data generation/training (156.36\,s) and a shared fine-grid certification backend projects an $8.0\times$ speedup at $Q=500$ queries (break-even near $Q=6$).
+  \item \textbf{Provably SPD multilevel correction and rigorous benchmarking.} Guided by a Weyl spectral-truncation analysis (Theorem~3) explaining why fixed-rank surrogates exhibit growing fine-mesh PDE residuals, we embed the learned coarse operator inside an exact-adjoint V-cycle. Theorem~4a proves unconditional positive definiteness ($B_L \succ 0$), while Theorem~4b states explicitly the additional uniform approximation and spectral-equivalence assumptions required for mesh-independent conditioning (not established for arbitrary evolving contact masks). Empirically, the hybrid solver achieves mean relative free-DOF discrete-equilibrium residuals below $1.2\times 10^{-8}\%$ up to 1,383,123 3D DOFs (wall-clock comparable to Nested FMG-GMG without coarse factorization; 100/100 convergence on all four 30\%-strain Neo-Hookean splits, $1.94\times$ faster than GPU Direct Cholesky-Schur on OOD-Hard with $69.9\times$ VRAM savings at $97\times 49$).
+\end{enumerate}
+
+Consistent with rigorous ML-for-PDE standards (McGreivy \& Hakim, \textit{Nat.\ Mach.\ Intell.}\ 2024), all five continuum suites are evaluated across 3 fixed seeds, fair capacity-matched modern baselines (GroupNorm \texttt{CNO-2D}, fp32-warmup \texttt{Transolver-2D}, \texttt{FCG-NO}), complete four-suite Tier-2 dual-supervision $(u^*+\lambda^*)$ parity controls, and 112 two-sided paired Wilcoxon signed-rank tests under one global Holm--Bonferroni correction. We transparently report all operating boundaries---including high-contrast 100:1 composite degradation, Reynolds dual-parity \texttt{U-Net} median parity, primal-only friction dual traction errors, 1.38M standalone forward parity with Nested FMG-GMG, and the scope of our dense Cholesky coarse adjoint baseline.
+
+This manuscript is original, has not been published previously, and is not under consideration elsewhere. All authors have read and approved the submission and declare no competing interests. This study received no external funding. Self-contained source code, frozen single-source-of-truth results, SHA-256 manifests, and automated CI verification scripts are prepared for public release via GitHub (\url{https://github.com/babarose2023/SchurKKT-NO}) with a permanent Zenodo archive to be minted prior to publication.
+
+Thank you for your time and consideration.
+
+\vspace{0.5em}
+Sincerely,\\[0.4em]
+\textbf{Jiang Zhang} (on behalf of all authors)\\
+Department of Orthopedics, Huashan Hospital, Fudan University, Shanghai, China\\
+Shenzhen University Medical School, Shenzhen, China\\
+Email: \texttt{2022221216@email.szu.edu.cn}
+
+\end{document}

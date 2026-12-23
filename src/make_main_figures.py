@@ -1026,7 +1026,7 @@ def make_fig5():
     ax_c2a.bar(xp + w_d/2, pt_norm, w_d, color=C_TEAL, alpha=0.88, label="Peak $|\\boldsymbol{\\lambda}_t|$")
     ax_c2a.axhline(1.0, color="#64748B", ls=":", lw=0.8)
     ax_c2a.text(3.52, 1.07,
-                f"{100*(pk_norm[3]-1):.1f}% Peak\n{100*(pt_norm[3]-1):.1f}% Shear",
+                f"{100*(pk_norm[3]-1):.1f}% Force\n{100*(pt_norm[3]-1):.1f}% Tang.",
                 ha="right", va="bottom", fontsize=7.6, fontweight="bold", color=C_OURS,
                 bbox=dict(boxstyle="round,pad=0.06", fc="white", ec="none", alpha=0.88))
     ax_c2a.set_xticks(xp); ax_c2a.set_xticklabels([x[1] for x in m_order], fontsize=7.9)
@@ -1166,8 +1166,8 @@ def make_fig5():
     ax.set_yticks(np.arange(len(rows_h))); ax.set_yticklabels(rows_h, fontsize=8.6)
     set_panel_title(fig, gs[1, 1], "d  Pure Same-GPU Scorecard (All Suites)", fontsize=10.6)
     ax.text(0.0, -0.17,
-            "*Strongest fair baseline/suite (incl. dual-parity & GroupNorm CNO).\nIdentical RTX 5090; Dovetail Amort. compares Q=500 vs same-order Exact Coarse Cholesky IFT.",
-            transform=ax.transAxes, fontsize=8.4, color="#475569", ha="left", va="top")
+            "*Strongest fair baseline/suite (incl. dual-parity & GroupNorm CNO).\nRTX 5090; Dovetail Q=500 projected from n=10 measured-cost model (shared fine cert.).",
+            transform=ax.transAxes, fontsize=8.0, color="#475569", ha="left", va="top")
 
     save_fig(fig, "Fig5_Synthesis_Pareto_Scorecard")
 
