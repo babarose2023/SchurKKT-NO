@@ -8,4 +8,6 @@ manuscript/*.log
 manuscript/*.aux
 manuscript/*中文*.pdf
 scratch/
+NCS_Portal_Upload/
+*.zip
 .DS_Store
